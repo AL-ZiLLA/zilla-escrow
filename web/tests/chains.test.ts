@@ -31,7 +31,13 @@ test('default chain matches Arbitrum Sepolia registry entry', () => {
   const chain = defaultChain();
   assert.equal(chain.name, 'Arbitrum Sepolia');
   assert.equal(chain.rpcEnvVar, 'NEXT_PUBLIC_RPC_ARBITRUM_SEPOLIA');
-  assert.ok(chain.escrow.address);
+  assert.equal(chain.escrow.address, '0xdA7e70C3D757B9156B0fead667C4bC6ce8873d79');
+  assert.equal(chain.escrow.version, 'v4');
+  assert.equal(chain.escrow.deployBlock, 334254242n);
+  assert.equal(chain.preparedAgreementId, 1n);
+  assert.equal(chain.timeoutEnabled, true);
+  assert.equal(chain.priorVersions[0]?.escrow, '0x0f5d52bbabf08ee90dd349e11fcbc3cae6fb3eed');
+  assert.equal(chain.usdc.address, '0x75faf114eafb1BDbe2F0316DF893fd58CE46AA4d');
 });
 
 test('explorer helpers build URLs from chain config', () => {
