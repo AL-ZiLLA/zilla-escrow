@@ -21,6 +21,8 @@ export const GATED_CLAIMS = [
 export const GATED_LABEL_ALLOWLIST = [
   'src/components/escrow/AgentTrustChips.tsx',
   'src/lib/chains/agent-trust.ts',
+  'src/lib/chains/agent-identity.ts',
+  'src/lib/chains/trust-screenshot-fixture.ts',
   'src/lib/erc8004/',
   'tests/agent-chips.test.ts',
   'tests/agent-scripts.test.ts',
@@ -37,11 +39,25 @@ export function parseChainConfigFlags(configText) {
   return { hasAgentProfile, hasGasStationVerified };
 }
 
-export function violationForLine(text, rel, flags) {
+/** ADR-ZE-4 prose may name Arc mainnet chain id 5042 as a forbidden target (not a shipped chain). */
+export function lineAllowsArcMainnet5042(rel, line) {
+  const norm = rel.replaceAll('\\', '/');
+  if (!norm.endsWith('.md')) return false;
+  return /Arc mainnet \(5042\)/i.test(line) || /including Arc mainnet \(5042\)/i.test(line);
+}
+
+export function alwaysForbiddenViolationForLine(rel, line) {
   for (const rule of ALWAYS_FORBIDDEN) {
+    if (rule.name.includes('5042') && lineAllowsArcMainnet5042(rel, line)) continue;
     rule.re.lastIndex = 0;
-    if (rule.re.test(text)) return `${rel}: forbidden ${rule.name}`;
+    if (rule.re.test(line)) return rule.name;
   }
+  return null;
+}
+
+export function violationForLine(text, rel, flags) {
+  const always = alwaysForbiddenViolationForLine(rel, text);
+  if (always) return `${rel}: forbidden ${always}`;
   if (GATED_LABEL_ALLOWLIST.some((p) => rel.endsWith(p) || rel.includes(p))) return null;
   for (const rule of GATED_CLAIMS) {
     rule.re.lastIndex = 0;

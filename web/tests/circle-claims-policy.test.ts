@@ -3,7 +3,9 @@ import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import {
   ALWAYS_FORBIDDEN,
+  alwaysForbiddenViolationForLine,
   GATED_CLAIMS,
+  lineAllowsArcMainnet5042,
   loadConfigText,
   parseChainConfigFlags,
   violationForLine,
@@ -45,4 +47,24 @@ test('CCTP still forbidden with profile', () => {
   const flags = { hasAgentProfile: true, hasGasStationVerified: true };
   for (const rule of GATED_CLAIMS) rule.re.lastIndex = 0;
   assert.ok(violationForLine('Uses CCTP bridge', 'README.md', flags));
+});
+
+test('Bridge Kit, Gateway and Paymaster always forbidden', () => {
+  const flags = { hasAgentProfile: true, hasGasStationVerified: true };
+  assert.ok(violationForLine('Uses Bridge Kit for USDC', 'README.md', flags));
+  assert.ok(violationForLine('Circle Gateway unified balance', 'README.md', flags));
+  assert.ok(violationForLine('Paymaster sponsors gas', 'README.md', flags));
+});
+
+test('root README Circle Wallet claim fails without agentProfile', () => {
+  const flags = { hasAgentProfile: false, hasGasStationVerified: false };
+  assert.ok(violationForLine('Deployed Circle Wallet for the agent.', 'README.md', flags));
+});
+
+test('README Arc mainnet (5042) disclaimer is allowed', () => {
+  const flags = parseChainConfigFlags(loadConfigText(configPath));
+  const line = 'ADR-ZE-4: no mainnet, including Arc mainnet (5042), and no real funds.';
+  assert.ok(lineAllowsArcMainnet5042('README.md', line));
+  assert.equal(alwaysForbiddenViolationForLine('README.md', line), null);
+  assert.equal(violationForLine(line, 'README.md', flags), null);
 });

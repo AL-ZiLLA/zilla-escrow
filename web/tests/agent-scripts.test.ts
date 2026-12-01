@@ -10,6 +10,7 @@ import {
 import { encodeIdentityRegister, encodeSetAgent, encodeSubmitProof } from '../scripts/agent/lib/calldata';
 import { assertTestnetApiKey, missingCredentialMessage } from '../scripts/agent/lib/credentials';
 import { IDENTITY_REGISTRY } from '../scripts/agent/lib/constants';
+import { buildCreateAgentWalletDryRunBody } from '../scripts/agent/lib/create-wallet-body';
 
 test('chain guard accepts Arc Testnet only', () => {
   assert.doesNotThrow(() => assertArcTestnetChainId(5042002));
@@ -63,6 +64,12 @@ test('credential guard names variables not values', () => {
   assert.match(msg, /CIRCLE_API_KEY/);
   assert.match(msg, /CIRCLE_ENTITY_SECRET/);
   assert.doesNotThrow(() => assertTestnetApiKey('TEST_API_KEY:abc:secret'));
-  assert.throws(() => assertTestnetApiKey('LIVE_API_KEY:abc:secret'));
+  assert.throws(() => assertTestnetApiKey('LIVE_API_KEY:NOT-A-REAL-KEY:NOT-A-REAL-SECRET'));
   assert.equal(ARC_TESTNET_CHAIN_ID, 5042002);
+});
+
+test('create-wallet dry-run body is SCA on ARC-TESTNET', () => {
+  const body = buildCreateAgentWalletDryRunBody('Zilla delivery agent (Arc Testnet)');
+  assert.equal(body.wallets.accountType, 'SCA');
+  assert.deepEqual(body.wallets.blockchains, ['ARC-TESTNET']);
 });

@@ -5,8 +5,19 @@
   "image": "https://raw.githubusercontent.com/AL-ZiLLA/zilla-escrow/main/web/public/zilla-z-3d.png",
   "services": [
     {
-      "type": "proof_submission",
-      "description": "Posts canonical proof hashes and URIs via ZillaEscrow.submitProof when funded."
+      "name": "ZillaEscrowProof",
+      "endpoint": "https://github.com/AL-ZiLLA/zilla-escrow",
+      "version": "1.0.0"
+    },
+    {
+      "name": "agent-registration-file",
+      "endpoint": "https://raw.githubusercontent.com/AL-ZiLLA/zilla-escrow/main/agent-card/zilla-delivery-agent.json"
+    }
+  ],
+  "registrations": [
+    {
+      "agentRegistry": "0x8004A818BFB912233c491871b3d84c89A494BD9e",
+      "agentId": 0
     }
   ],
   "version": "1.0.0"

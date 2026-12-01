@@ -1,32 +1,56 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execSync } from 'node:child_process';
+import { readFileSync as readFs } from 'node:fs';
 import { join } from 'node:path';
+import {
+  scanFileForSecretShapes,
+  scanTrackedFiles,
+  SECRET_SHAPE_ALLOWLIST,
+} from '../scripts/lib/secret-shape-scan.mjs';
 
-const PATTERNS = [
-  { name: 'LIVE Circle API key', re: /LIVE_API_KEY:[A-Za-z0-9]+:[A-Za-z0-9]+/ },
-  { name: 'TEST key with fake secret segment', re: /TEST_API_KEY:[a-f0-9]{32}:[a-f0-9]{32}/i },
-  { name: 'raw private key', re: /0x[a-f0-9]{64}/i },
-  { name: 'entity secret assignment', re: /CIRCLE_ENTITY_SECRET\s*=\s*[^\s#]+/ },
-];
-
-test('tracked diff has no secret shapes', () => {
-  const diff = execSync('git diff origin/main...HEAD', { encoding: 'utf8', cwd: joinRepo() });
-  for (const { name, re } of PATTERNS) {
-    assert.ok(!re.test(diff), `secret shape in diff: ${name}`);
-  }
-});
-
-test('agent script diff hunks have no Circle key material', () => {
-  const diff = execSync('git diff origin/main...HEAD -- web/scripts/agent web/.env.example .env.example', {
-    encoding: 'utf8',
-    cwd: joinRepo(),
-  });
-  for (const { name, re } of PATTERNS) {
-    assert.ok(!re.test(diff), `secret shape in agent diff: ${name}`);
-  }
-});
-
-function joinRepo() {
+function repoRoot() {
   return join(import.meta.dirname, '../..');
 }
+
+function trackedFiles(): string[] {
+  return execSync('git ls-files', { encoding: 'utf8', cwd: repoRoot() })
+    .split('\n')
+    .map((l) => l.trim())
+    .filter(Boolean);
+}
+
+test('tracked files have no secret shapes (line-anchored)', () => {
+  const violations = scanTrackedFiles(trackedFiles(), (rel) =>
+    readFs(join(repoRoot(), rel), 'utf8'),
+  );
+  assert.deepEqual(violations, []);
+});
+
+test('a real-shaped secret on a line is detected', () => {
+  const fake = `CIRCLE_ENTITY_SECRET=deadbeefdeadbeefdeadbeefdeadbeef\n`;
+  const hit = scanFileForSecretShapes('fake.env', fake);
+  assert.ok(hit?.includes('CIRCLE_ENTITY_SECRET'));
+});
+
+test('DEPLOYER_PK hex assignment is detected', () => {
+  const pk = `0x${'ab'.repeat(32)}`;
+  const hit = scanFileForSecretShapes('.env', `DEPLOYER_PK=${pk}\n`);
+  assert.ok(hit?.includes('private key'));
+});
+
+test('empty CIRCLE_ENTITY_SECRET= in .env.example is allowed', () => {
+  const hit = scanFileForSecretShapes('web/.env.example', 'CIRCLE_ENTITY_SECRET=\n');
+  assert.equal(hit, null);
+});
+
+test('allowlisted test placeholders do not false-positive', () => {
+  for (const line of SECRET_SHAPE_ALLOWLIST) {
+    assert.equal(scanFileForSecretShapes('x.txt', `${line}\n`), null);
+  }
+});
+
+test('TEST_API_KEY with short segments in unit test is allowed', () => {
+  const line = "  assert.doesNotThrow(() => assertTestnetApiKey('TEST_API_KEY:abc:secret'));\n";
+  assert.equal(scanFileForSecretShapes('web/tests/agent-scripts.test.ts', line), null);
+});

@@ -6,6 +6,7 @@
  */
 import { initiateDeveloperControlledWalletsClient } from '@circle-fin/developer-controlled-wallets';
 import { assertArcTestnetCircleCode } from './lib/chain-guard';
+import { buildCreateAgentWalletDryRunBody } from './lib/create-wallet-body';
 import { readCircleEnv } from './lib/credentials';
 
 const BLOCKCHAIN = 'ARC-TESTNET';
@@ -21,15 +22,7 @@ async function main() {
   const { dryRun, name } = parseArgs();
   assertArcTestnetCircleCode(BLOCKCHAIN);
 
-  const body = {
-    walletSet: { name: `${name} wallet set` },
-    wallets: {
-      walletSetId: '<from createWalletSet>',
-      blockchains: [BLOCKCHAIN],
-      count: 1,
-      accountType: 'SCA' as const,
-    },
-  };
+  const body = buildCreateAgentWalletDryRunBody(name, BLOCKCHAIN);
 
   if (dryRun) {
     console.log('dry-run: Circle createWalletSet + createWallets (no credentials required)');

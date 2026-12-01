@@ -24,6 +24,16 @@ body { font-size:14px; }
 .esc-chip-row { display:flex; flex-wrap:wrap; gap:10px; margin:10px 0 4px; }
 .esc-chip-link { text-decoration:none; color:inherit; }
 .esc-chip-link:hover { text-decoration:underline; }
+.esc-trust-fixture-banner { flex-basis:100%; font-style:italic; }
+.esc-network-list { display:flex; flex-wrap:wrap; gap:8px; margin:0; padding:0; list-style:none; max-width:100%; }
+.esc-network-label { flex-shrink:0; }
+@media (max-width: 390px) {
+  .esc-header-row { flex-wrap:wrap; }
+  .esc-header-actions { flex-wrap:wrap; max-width:100%; min-width:0; }
+  .esc-network { flex-wrap:wrap; max-width:100%; min-width:0; }
+  .esc-network-name { overflow:hidden; text-overflow:ellipsis; max-width:min(100%, 10rem); }
+  .esc-header-context { min-width:0; flex:1 1 120px; overflow:hidden; text-overflow:ellipsis; }
+}
 .esc-testnet { background:var(--esc-testnet-bg); padding:6px 28px; font-size:9px; letter-spacing:.04em; }
 .esc-preview-bar { padding:4px 28px; min-height:48px; background:var(--esc-surface-inset); }
 .esc-preview-bar p { font-size:10px; }

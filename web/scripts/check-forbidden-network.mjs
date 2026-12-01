@@ -7,7 +7,9 @@ import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import {
   ALWAYS_FORBIDDEN,
+  alwaysForbiddenViolationForLine,
   GATED_LABEL_ALLOWLIST,
+  lineAllowsArcMainnet5042,
   loadConfigText,
   parseChainConfigFlags,
   violationForLine,
@@ -174,12 +176,17 @@ if (BASE && GATE_ENV) {
   scanForbidden(live, 'live-html');
 }
 
+const repoRoot = join(root, '..');
 const configText = loadConfigText(join(root, 'src/lib/chains/config.ts'));
 const claimFlags = parseChainConfigFlags(configText);
 
-const claimDirs = ['src/app', 'src/components', 'src/lib', '../README.md', '../docs'].map((d) =>
-  d.startsWith('..') ? join(root, d.slice(3)) : join(root, d),
-);
+const claimDirs = [
+  join(root, 'src/app'),
+  join(root, 'src/components'),
+  join(root, 'src/lib'),
+  join(repoRoot, 'README.md'),
+  join(repoRoot, 'docs'),
+];
 const claimFiles = [];
 for (const dir of claimDirs) {
   if (!existsSync(dir)) continue;
@@ -188,22 +195,18 @@ for (const dir of claimDirs) {
   else claimFiles.push(dir);
 }
 for (const file of claimFiles) {
-  const rel = relative(root, file).replaceAll('\\', '/');
+  const relFromRepo = relative(repoRoot, file).replaceAll('\\', '/');
+  const rel = file.startsWith(repoRoot) ? relFromRepo : relative(root, file).replaceAll('\\', '/');
   const text = readFileSync(file, 'utf8');
-  for (const rule of ALWAYS_FORBIDDEN) {
-    rule.re.lastIndex = 0;
-    if (rule.re.test(text) && rule.name.includes('5042') && rel.includes('chains/config')) continue;
-    rule.re.lastIndex = 0;
-    const m = rule.re.exec(text);
-    if (!m) continue;
-    const line = text.slice(0, m.index).split('\n').length;
-    if (rel.includes('chains/config') && rule.name.includes('5042')) continue;
-    throw new Error(`${rel}:${line}: forbidden ${rule.name}`);
+  if (rel.endsWith('chains/config.ts') || GATED_LABEL_ALLOWLIST.some((p) => rel.endsWith(p) || rel.includes(p))) {
+    continue;
   }
-  if (rel.endsWith('chains/config.ts') || GATED_LABEL_ALLOWLIST.some((p) => rel.endsWith(p))) continue;
   const lines = text.split('\n');
   for (let i = 0; i < lines.length; i++) {
-    const v = violationForLine(lines[i], rel, claimFlags);
+    const line = lines[i];
+    const always = alwaysForbiddenViolationForLine(rel, line);
+    if (always) throw new Error(`${rel}:${i + 1}: forbidden ${always}`);
+    const v = violationForLine(line, rel, claimFlags);
     if (v) throw new Error(`${v} (line ${i + 1})`);
   }
 }
@@ -229,6 +232,18 @@ if (violationForLine('Gas Station sponsors', 'x.md', mockOn)) {
 }
 if (!violationForLine('CCTP bridge', 'x.md', mockOn)) {
   console.error('Self-test fail: CCTP should always fail');
+  process.exit(2);
+}
+if (!violationForLine('Now using Circle Wallet in production', 'README.md', mockOff)) {
+  console.error('Self-test fail: root README Circle Wallet claim should fail without agentProfile');
+  process.exit(2);
+}
+if (!lineAllowsArcMainnet5042('README.md', 'no mainnet, including Arc mainnet (5042)')) {
+  console.error('Self-test fail: README Arc mainnet 5042 carve-out missing');
+  process.exit(2);
+}
+if (alwaysForbiddenViolationForLine('README.md', 'no mainnet, including Arc mainnet (5042)')) {
+  console.error('Self-test fail: README 5042 disclaimer was forbidden');
   process.exit(2);
 }
 for (const w of ['search', 'archive', '5042002']) {
