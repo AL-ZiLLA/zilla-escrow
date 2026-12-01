@@ -1,10 +1,11 @@
 'use client';
 
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { strings } from '@/lib/copy';
 import { fixturePhases } from '@/lib/escrow/fixture-ui';
 import { useFixtureDemo } from '@/lib/escrow/DemoProvider';
-import { approveUsdc, fundMilestone } from '@/lib/escrow/onchain';
+import { fundMilestoneIndexForAgreement } from '@/lib/escrow/fund-milestone-index';
+import { approveUsdc, fundMilestone, readAgreementMilestones } from '@/lib/escrow/onchain';
 import { useEscrowAction } from '@/lib/escrow/useEscrowAction';
 import { useWallet } from '@/lib/escrow/WalletProvider';
 import { FundingWorkspace } from '@/components/escrow/FundingWorkspace';
@@ -14,7 +15,7 @@ import { PageTitle, ScreenFrame, TxLiveRegion, canAct, useScreenRole, ViewerNoti
 
 export function FundScreen({ demoMode }: { demoMode: boolean }) {
   const role = useScreenRole(demoMode);
-  const { address, appChain: chain } = useWallet();
+  const { address, appChain: chain, publicClient } = useWallet();
   const d = useFixtureDemo();
   const { run, txNote } = useEscrowAction();
   const phases = fixturePhases();
@@ -27,6 +28,36 @@ export function FundScreen({ demoMode }: { demoMode: boolean }) {
     { id: 'approve', label: 'Allow escrow to use 5.00 USDC', tx: { status: 'idle' } },
     { id: 'fund', label: 'Fund P3 into escrow', tx: { status: 'idle' } },
   ]);
+  const [fundMilestoneIndex, setFundMilestoneIndex] = useState<bigint | null>(null);
+  const [milestoneLoadError, setMilestoneLoadError] = useState('');
+
+  const preparedId = chain.preparedAgreementId;
+  const escrowAddress = chain.escrow.address;
+
+  useEffect(() => {
+    let cancelled = false;
+    if (!publicClient || preparedId === null || !escrowAddress) {
+      setFundMilestoneIndex(null);
+      setMilestoneLoadError('');
+      return;
+    }
+    setMilestoneLoadError('');
+    void readAgreementMilestones(publicClient, escrowAddress, preparedId)
+      .then((list) => {
+        if (cancelled) return;
+        const index = fundMilestoneIndexForAgreement(list);
+        setFundMilestoneIndex(index ?? 0n);
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setFundMilestoneIndex(null);
+          setMilestoneLoadError('Could not read milestones from chain. Refresh and try again.');
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [publicClient, preparedId, escrowAddress]);
 
   const setStepTx = useCallback((id: string, tx: TxStep['tx']) => {
     setSteps((prev) => prev.map((s) => (s.id === id ? { ...s, tx } : s)));
@@ -56,9 +87,20 @@ export function FundScreen({ demoMode }: { demoMode: boolean }) {
             return receipt;
           });
         } else if (index === 1) {
+          if (fundMilestoneIndex === null) {
+            setStepTx('fund', { status: 'failed', message: 'Milestone index not ready. Retry in a moment.' });
+            return;
+          }
           setStepTx('fund', { status: 'waiting' });
           await run('Fund milestone', async (ctx) => {
-            const receipt = await fundMilestone(ctx.wallet, ctx.publicClient, ctx.chain, ctx.account, agreementId, 2n);
+            const receipt = await fundMilestone(
+              ctx.wallet,
+              ctx.publicClient,
+              ctx.chain,
+              ctx.account,
+              agreementId,
+              fundMilestoneIndex,
+            );
             setStepTx('fund', {
               status: 'confirmed',
               receipt: {
@@ -76,7 +118,7 @@ export function FundScreen({ demoMode }: { demoMode: boolean }) {
         /* tx state set in hook */
       }
     },
-    [chain.preparedAgreementId, d, owed, run, setStepTx, steps],
+    [chain.preparedAgreementId, d, fundMilestoneIndex, owed, run, setStepTx, steps],
   );
 
   const act = canAct(Boolean(address), role === 'viewer' ? ['viewer'] : [role]);
@@ -91,6 +133,7 @@ export function FundScreen({ demoMode }: { demoMode: boolean }) {
       </div>
       <TxLiveRegion message={txNote} />
       {chain.preparedAgreementId === null ? <p className="esc-notice">{strings.hero.missing}</p> : null}
+      {milestoneLoadError ? <p className="esc-notice">{milestoneLoadError}</p> : null}
       <MoneySummary totals={d.moneyTotals} />
       <FundingWorkspace
         milestone={m}

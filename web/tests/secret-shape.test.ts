@@ -54,6 +54,12 @@ test('quoted CIRCLE_ENTITY_SECRET assignment is detected', () => {
   assert.ok(scanFileForSecretShapes('x.env', `CIRCLE_ENTITY_SECRET = '${secret}'\n`));
 });
 
+test('YAML CIRCLE_ENTITY_SECRET hex is detected', () => {
+  const secret = `${'abcd'.repeat(8)}`;
+  assert.ok(scanFileForSecretShapes('deploy.yml', `CIRCLE_ENTITY_SECRET: ${secret}\n`));
+  assert.ok(scanFileForSecretShapes('deploy.yml', `CIRCLE_ENTITY_SECRET: "${secret}"\n`));
+});
+
 test('allowlisted test placeholders do not false-positive', () => {
   for (const line of SECRET_SHAPE_ALLOWLIST) {
     assert.equal(scanFileForSecretShapes('x.txt', `${line}\n`), null);

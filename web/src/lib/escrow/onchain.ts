@@ -2,6 +2,7 @@ import {
   type Address,
   type Hash,
   type Hex,
+  type Log,
   type PublicClient,
   type WalletClient,
   encodeFunctionData,
@@ -9,7 +10,10 @@ import {
 } from 'viem';
 
 /** Minimal public client surface used by write helpers and activity reads. */
-export type EscrowPublicClient = Pick<PublicClient, 'waitForTransactionReceipt' | 'getLogs'>;
+export type EscrowPublicClient = Pick<
+  PublicClient,
+  'waitForTransactionReceipt' | 'getLogs' | 'getBlockNumber' | 'readContract'
+>;
 
 /** Browser wallet clients from wagmi/viem vary in typing; this is the surface we need. */
 export type EscrowSigner = {
@@ -23,6 +27,7 @@ export type EscrowSigner = {
 };
 import { escrowAbi } from '@/lib/abi';
 import type { ChainConfig } from '@/lib/chains/types';
+import { getLogsInWindows } from '@/lib/escrow/log-windows';
 
 const erc20Abi = [
   {
@@ -256,21 +261,45 @@ export const refundByProvider = (
   index: bigint,
 ) => escrowSend(wallet, publicClient, chain, account, 'refundByProvider', [agreementId, index]);
 
+export type EscrowLogRead = {
+  events: ReturnType<typeof parseEventLogs<typeof escrowAbi>>;
+  partial: boolean;
+};
+
 export async function readEscrowLogs(
   publicClient: EscrowPublicClient,
   escrow: Address,
   fromBlock: bigint,
   agreementId?: bigint,
-) {
-  const logs = await publicClient.getLogs({
+): Promise<EscrowLogRead> {
+  const { logs, partial } = await getLogsInWindows(publicClient, {
     address: escrow,
     fromBlock,
-    toBlock: 'latest',
   });
-  const decoded = parseEventLogs({ abi: escrowAbi, logs });
-  if (agreementId === undefined) return decoded;
-  return decoded.filter((e) => {
+  const decoded = parseEventLogs({ abi: escrowAbi, logs: logs as Log[] });
+  if (agreementId === undefined) return { events: decoded, partial };
+  const events = decoded.filter((e) => {
     const args = e.args as { agreementId?: bigint };
     return args.agreementId === agreementId;
   });
+  return { events, partial };
+}
+
+export async function readAgreementMilestones(
+  publicClient: EscrowPublicClient,
+  escrow: Address,
+  agreementId: bigint,
+) {
+  return publicClient.readContract({
+    address: escrow,
+    abi: escrowAbi,
+    functionName: 'getMilestones',
+    args: [agreementId],
+  }) as Promise<
+    readonly {
+      amount: bigint;
+      funded: bigint;
+      status: number;
+    }[]
+  >;
 }

@@ -14,6 +14,7 @@ import {
   parseChainConfigFlags,
   violationForLine,
 } from './lib/circle-claims-policy.mjs';
+import { nextConfigEnvViolation, vercelEnvViolationForFile } from './lib/vercel-env-policy.mjs';
 
 const REQUIRED = [
   '5042002',
@@ -111,6 +112,22 @@ function requireAll(files, label) {
 const srcFiles = collectText(srcDirs);
 scanForbidden(srcFiles, 'source');
 requireAll(srcFiles, 'source');
+
+const nextConfigPath = join(root, 'next.config.ts');
+if (existsSync(nextConfigPath)) {
+  const nextText = readFileSync(nextConfigPath, 'utf8');
+  const nextViolation = nextConfigEnvViolation(nextText);
+  if (nextViolation) throw new Error(nextViolation);
+}
+const repoRootEarly = join(root, '..');
+for (const [rel, file] of [
+  ['web/vercel.json', join(root, 'vercel.json')],
+  ['vercel.json', join(repoRootEarly, 'vercel.json')],
+]) {
+  if (!existsSync(file)) continue;
+  const v = vercelEnvViolationForFile(rel, readFileSync(file, 'utf8'));
+  if (v) throw new Error(v);
+}
 
 if (existsSync(nextStatic) || existsSync(nextServer)) {
   const built = [
