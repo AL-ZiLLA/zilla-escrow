@@ -110,3 +110,19 @@ test('AC14: additional enabled chain works through config registry only', () => 
   assert.equal(usesNetworkListMode(registry.enabledChains().length), true);
   assert.equal(usesNetworkListMode(1), false);
 });
+
+test('Arc Testnet spendPolicy matches C2 caps; Arbitrum Sepolia has none', () => {
+  const arc = getChain(5042002);
+  assert.ok(arc);
+  assert.equal(arc.spendPolicy?.address, '0x42650294cBcD5FE88B06198CebA89C7fC81a3FeE');
+  assert.equal(
+    arc.spendPolicy?.explorer,
+    'https://explorer.testnet.arc.io/address/0x42650294cBcD5FE88B06198CebA89C7fC81a3FeE',
+  );
+  assert.equal(arc.spendPolicy?.perTxCap, 1000000n);
+  assert.equal(arc.spendPolicy?.periodCap, 2000000n);
+  assert.equal(arc.spendPolicy?.periodSeconds, 86400);
+  const sepolia = getChain(421614);
+  assert.ok(sepolia);
+  assert.equal(sepolia.spendPolicy, undefined);
+});
