@@ -5,6 +5,13 @@
  */
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { join, relative } from 'node:path';
+import {
+  ALWAYS_FORBIDDEN,
+  GATED_LABEL_ALLOWLIST,
+  loadConfigText,
+  parseChainConfigFlags,
+  violationForLine,
+} from './lib/circle-claims-policy.mjs';
 
 const REQUIRED = [
   '5042002',
@@ -165,6 +172,73 @@ if (BASE && GATE_ENV) {
     live.push({ rel: `live-html${route}`, text: html });
   }
   scanForbidden(live, 'live-html');
+}
+
+const configText = loadConfigText(join(root, 'src/lib/chains/config.ts'));
+const claimFlags = parseChainConfigFlags(configText);
+
+const claimDirs = ['src/app', 'src/components', 'src/lib', '../README.md', '../docs'].map((d) =>
+  d.startsWith('..') ? join(root, d.slice(3)) : join(root, d),
+);
+const claimFiles = [];
+for (const dir of claimDirs) {
+  if (!existsSync(dir)) continue;
+  const st = statSync(dir);
+  if (st.isDirectory()) walk(dir, claimFiles);
+  else claimFiles.push(dir);
+}
+for (const file of claimFiles) {
+  const rel = relative(root, file).replaceAll('\\', '/');
+  const text = readFileSync(file, 'utf8');
+  for (const rule of ALWAYS_FORBIDDEN) {
+    rule.re.lastIndex = 0;
+    if (rule.re.test(text) && rule.name.includes('5042') && rel.includes('chains/config')) continue;
+    rule.re.lastIndex = 0;
+    const m = rule.re.exec(text);
+    if (!m) continue;
+    const line = text.slice(0, m.index).split('\n').length;
+    if (rel.includes('chains/config') && rule.name.includes('5042')) continue;
+    throw new Error(`${rel}:${line}: forbidden ${rule.name}`);
+  }
+  if (rel.endsWith('chains/config.ts') || GATED_LABEL_ALLOWLIST.some((p) => rel.endsWith(p))) continue;
+  const lines = text.split('\n');
+  for (let i = 0; i < lines.length; i++) {
+    const v = violationForLine(lines[i], rel, claimFlags);
+    if (v) throw new Error(`${v} (line ${i + 1})`);
+  }
+}
+
+// Self-test: gated policy module matches expectations
+const mockOff = { hasAgentProfile: false, hasGasStationVerified: false };
+const mockOn = { hasAgentProfile: true, hasGasStationVerified: true };
+if (!violationForLine('Circle Wallet live', 'x.md', mockOff)) {
+  console.error('Self-test fail: Circle Wallet should fail without agentProfile');
+  process.exit(2);
+}
+if (violationForLine('Circle Wallet live', 'x.md', mockOn)) {
+  console.error('Self-test fail: Circle Wallet should pass with agentProfile');
+  process.exit(2);
+}
+if (!violationForLine('Gas Station sponsors', 'x.md', { hasAgentProfile: true, hasGasStationVerified: false })) {
+  console.error('Self-test fail: Gas Station should fail without gasStationVerified');
+  process.exit(2);
+}
+if (violationForLine('Gas Station sponsors', 'x.md', mockOn)) {
+  console.error('Self-test fail: Gas Station should pass when gasStationVerified is true');
+  process.exit(2);
+}
+if (!violationForLine('CCTP bridge', 'x.md', mockOn)) {
+  console.error('Self-test fail: CCTP should always fail');
+  process.exit(2);
+}
+for (const w of ['search', 'archive', '5042002']) {
+  for (const rule of ALWAYS_FORBIDDEN) {
+    if (rule.name.includes('5042') && rule.re.test(w) && w === '5042002') {
+      console.error('Self-test fail: 5042002 matched mainnet 5042 rule');
+      process.exit(2);
+    }
+    rule.re.lastIndex = 0;
+  }
 }
 
 console.log('T23 Arc-present-and-correct scan passed.');

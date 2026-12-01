@@ -53,6 +53,7 @@ export function ProofScreen({ demoMode, proofIndex = 1 }: { demoMode: boolean; p
           milestone={m}
           phase={phases[proofIndex]}
           agent={parties.agent}
+          agentIdentityId={0n}
           verified={verified}
           onVerify={() => setVerified(false)}
         />

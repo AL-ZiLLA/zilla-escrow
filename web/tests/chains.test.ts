@@ -49,6 +49,8 @@ test('default chain is official Arc Testnet v4', () => {
   assert.equal(chain.faucets.eth, null);
   assert.equal(chain.faucets.usdc, 'https://faucet.circle.com/');
   assert.equal(chain.priorVersions.length, 0);
+  assert.equal(chain.erc8004?.identity, '0x8004A818BFB912233c491871b3d84c89A494BD9e');
+  assert.equal(chain.agentProfile, undefined);
 });
 
 test('Arbitrum Sepolia v4 remains selectable and unchanged', () => {

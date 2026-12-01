@@ -78,7 +78,7 @@ Prior versions (superseded, labeled on `/recorded` and in the README):
 | N2 token allowlist | Deferred to mainnet work. |
 | N3 past-due extension | Deferred (contract change after the redeploy). |
 | N4 390px nav fade | Deferred. |
-| N5 ERC-8004 / USDG | Mentioned in the submit packet only. |
+| N5 on-chain agent identity / USDG | Mentioned in the submit packet only. |
 
 ## Arbiscan verification (done for v3 above)
 

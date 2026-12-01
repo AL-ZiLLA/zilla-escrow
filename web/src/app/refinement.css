@@ -21,6 +21,9 @@ body { font-size:14px; }
 .esc-wallet { border-left:1px solid var(--esc-line-strong); padding-left:22px; min-height:38px; font-size:10px; }
 .esc-wallet small { display:none; }
 .esc-wallet .esc-chip { border-color:var(--esc-line-strong); padding:5px 8px; background:var(--esc-panel); }
+.esc-chip-row { display:flex; flex-wrap:wrap; gap:10px; margin:10px 0 4px; }
+.esc-chip-link { text-decoration:none; color:inherit; }
+.esc-chip-link:hover { text-decoration:underline; }
 .esc-testnet { background:var(--esc-testnet-bg); padding:6px 28px; font-size:9px; letter-spacing:.04em; }
 .esc-preview-bar { padding:4px 28px; min-height:48px; background:var(--esc-surface-inset); }
 .esc-preview-bar p { font-size:10px; }

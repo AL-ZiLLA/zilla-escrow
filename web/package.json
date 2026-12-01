@@ -13,7 +13,11 @@
     "demo:docs": "tsx scripts/write-docs.ts",
     "typecheck": "tsc --noEmit",
     "test": "tsx --test tests/*.test.ts",
-    "check:network": "node scripts/check-forbidden-network.mjs"
+    "check:network": "node scripts/check-forbidden-network.mjs",
+    "agent:create-wallet": "tsx scripts/agent/create-agent-wallet.ts",
+    "agent:submit-proof": "tsx scripts/agent/agent-submit-proof.ts",
+    "agent:register": "tsx scripts/agent/register-agent.ts",
+    "agent:bind-identity": "tsx scripts/agent/bind-identity.ts"
   },
   "dependencies": {
     "next": "16.4.3",
@@ -22,6 +26,7 @@
     "viem": "^2.57.12"
   },
   "devDependencies": {
+    "@circle-fin/developer-controlled-wallets": "10.8.1",
     "@tailwindcss/turbopack": "^4",
     "@types/node": "^20",
     "@types/react": "^19",

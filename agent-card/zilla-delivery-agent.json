@@ -1,0 +1,13 @@
+{
+  "type": "https://eips.ethereum.org/EIPS/eip-8004#registration-v1",
+  "name": "Zilla OS delivery agent (demo)",
+  "description": "Fictional demo agent that posts milestone proof packs for Zilla Escrow on Arc Testnet. Not production infrastructure.",
+  "image": "https://raw.githubusercontent.com/AL-ZiLLA/zilla-escrow/main/web/public/zilla-z-3d.png",
+  "services": [
+    {
+      "type": "proof_submission",
+      "description": "Posts canonical proof hashes and URIs via ZillaEscrow.submitProof when funded."
+    }
+  ],
+  "version": "1.0.0"
+}

@@ -20,6 +20,7 @@ import {
   ViewerNotice,
 } from './shared';
 import { FixtureTimeline } from './FixtureTimeline';
+import { AgentTrustChips } from '@/components/escrow/AgentTrustChips';
 
 export function AgreementScreen({ demoMode }: { demoMode: boolean }) {
   const role = useScreenRole(demoMode);
@@ -42,6 +43,7 @@ export function AgreementScreen({ demoMode }: { demoMode: boolean }) {
     <ScreenFrame screen="agreement" demoMode={demoMode}>
       <ViewerNotice connected={Boolean(address)} roles={roles} />
       <AgreementHeader />
+      <AgentTrustChips agentAddress={parties.agent} agentIdentityId={0n} />
       <MoneySummary totals={d.moneyTotals} />
       <AgreementTabs screen="agreement" />
       {showRelease ? (

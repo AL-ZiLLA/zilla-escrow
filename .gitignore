@@ -7,6 +7,8 @@
 *.key
 keys/
 secrets/
+entity-secret-recovery*.json
+.circle-entity-secret*
 
 # Archives (the design handoff zip is shared separately)
 *.zip
