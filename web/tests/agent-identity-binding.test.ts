@@ -9,6 +9,7 @@ import {
   mergeAgentBinding,
   mergeAgentIdentityId,
 } from '../src/lib/chains/agent-identity';
+import { circleWalletChipVisible } from '../src/lib/chains/agent-trust';
 
 const CHAIN: ChainConfig = {
   chainId: 5042002,
@@ -49,8 +50,32 @@ test('mergeAgentBinding uses latest AgentSet agent and merged identity id', () =
     { agent: AGENT_A, identityId: 0n },
     { agent: AGENT_B, identityId: 7n },
   );
-  assert.equal(merged.agent, AGENT_A);
+  assert.equal(merged.agent, AGENT_B);
   assert.equal(merged.identityId, 7n);
+});
+
+test('circleWalletChipVisible: profile X vs AgentSet Y hides chip', () => {
+  const chain: ChainConfig = {
+    ...CHAIN,
+    agentProfile: { address: AGENT_A, kind: 'circle-wallet', erc8004AgentId: 1n },
+  };
+  assert.equal(circleWalletChipVisible(chain, AGENT_B), false);
+});
+
+test('circleWalletChipVisible: profile X vs AgentSet X shows chip', () => {
+  const chain: ChainConfig = {
+    ...CHAIN,
+    agentProfile: { address: AGENT_A, kind: 'circle-wallet', erc8004AgentId: 1n },
+  };
+  assert.equal(circleWalletChipVisible(chain, AGENT_A), true);
+});
+
+test('circleWalletChipVisible: no AgentSet agent hides chip', () => {
+  const chain: ChainConfig = {
+    ...CHAIN,
+    agentProfile: { address: AGENT_A, kind: 'circle-wallet', erc8004AgentId: 1n },
+  };
+  assert.equal(circleWalletChipVisible(chain, null), false);
 });
 
 test('fetchAgentSetFromChain returns latest AgentSet log', async () => {

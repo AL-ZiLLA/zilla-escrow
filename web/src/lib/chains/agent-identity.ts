@@ -70,7 +70,7 @@ export function mergeAgentBinding(
   configBinding: AgentSetBinding | null,
   chainBinding: AgentSetBinding | null,
 ): { agent: Address | null; identityId: bigint | null } {
-  const agent = configBinding?.agent ?? chainBinding?.agent ?? null;
+  const agent = chainBinding?.agent ?? null;
   const identityId = mergeAgentIdentityId(
     configBinding?.identityId && configBinding.identityId > 0n ? configBinding.identityId : null,
     chainBinding?.identityId && chainBinding.identityId > 0n ? chainBinding.identityId : null,
