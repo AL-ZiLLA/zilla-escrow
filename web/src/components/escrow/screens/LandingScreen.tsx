@@ -1,16 +1,13 @@
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
 import { strings } from '@/lib/copy';
 import { deployment } from '@/lib/escrow/deployment';
-import { money, short, explorerAddrUrl } from '@/lib/escrow/model';
+import { short, explorerAddrUrl } from '@/lib/escrow/model';
 import { HeroArt } from '@/components/escrow/HeroArt';
-import { StatusChip } from '@/components/escrow/StatusChip';
 import { ScreenFrame } from './shared';
 
 export function LandingScreen({ demoMode }: { demoMode: boolean }) {
-  const [gate, setGate] = useState(1);
   return (
     <ScreenFrame screen="landing" demoMode={demoMode} workspace={false}>
       <section className="esc-hero">
@@ -33,23 +30,12 @@ export function LandingScreen({ demoMode }: { demoMode: boolean }) {
             </Link>
           </div>
           <p className="esc-meta">
-            <Link href="/recorded">See the {deployment.txCount} real testnet transactions →</Link>
+            <Link href="/recorded">
+              See the prior mock-token run ({deployment.txCount} transactions) →
+            </Link>
           </p>
         </div>
         <HeroArt />
-        <div className="esc-gate">
-          <div className="esc-gate-top">
-            <span className="esc-label">The approval gate</span>
-            <StatusChip status={['Proposed', 'Funded', 'Submitted', 'Released'][gate]} />
-          </div>
-          <p className="esc-label">P2 · Site design · Fictional sample</p>
-          <strong className="esc-gate-amount">{money(8_000_000n)}</strong>
-          <MotionGate gate={gate} />
-          <button type="button" className="esc-button" onClick={() => setGate((gate + 1) % 4)}>
-            Explore next step <span aria-hidden="true">→</span>
-          </button>
-          <p className="esc-meta">Illustration only · test tokens, no value</p>
-        </div>
       </section>
       <ol className="esc-process">
         {[
@@ -84,27 +70,12 @@ export function LandingScreen({ demoMode }: { demoMode: boolean }) {
           <a href={explorerAddrUrl(deployment.escrow)} target="_blank" rel="noreferrer">
             <code>{short(deployment.escrow)}</code> on Arbiscan ↗
           </a>{' '}
-          · <Link href="/recorded">See the {deployment.txCount} real testnet transactions →</Link>
+          ·{' '}
+          <Link href="/recorded">
+            See the prior mock-token run ({deployment.txCount} transactions) →
+          </Link>
         </p>
       </section>
     </ScreenFrame>
-  );
-}
-
-function MotionGate({ gate }: { gate: number }) {
-  return (
-    <div className="esc-gate-proof">
-      <span aria-hidden="true">◇</span>
-      <div>
-        <strong>{gate >= 2 ? 'Delivery evidence submitted' : 'Funds wait for the work'}</strong>
-        <p>
-          {gate === 3
-            ? 'Client accepted the work in this illustration.'
-            : gate === 2
-              ? 'The client reviews. The agent cannot release.'
-              : 'No payment to the provider yet.'}
-        </p>
-      </div>
-    </div>
   );
 }

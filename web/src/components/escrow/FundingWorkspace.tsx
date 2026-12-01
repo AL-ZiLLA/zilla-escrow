@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { strings } from '@/lib/copy';
 import { date, money, type Milestone, type Phase, type Role } from '@/lib/escrow/model';
 import { StatusChip } from './StatusChip';
 import { TxStepper, type TxStep } from './TxStepper';
@@ -17,6 +18,7 @@ export function FundingWorkspace({
   onBalance,
   onStep,
   canFund,
+  demoMode = false,
 }: {
   milestone: Milestone;
   phase: Phase;
@@ -29,6 +31,7 @@ export function FundingWorkspace({
   onBalance: (value: string) => void;
   onStep: (index: number) => void;
   canFund?: boolean;
+  demoMode?: boolean;
 }) {
   const active = Math.min(steps.filter((s) => s.tx.status === 'confirmed').length, 1);
   return (
@@ -108,28 +111,32 @@ export function FundingWorkspace({
           </div>
           {balance === 'live' ? (
             <p className="esc-meta">Balances refresh from the connected wallet.</p>
+          ) : balance === 'offline' ? (
+            <p className="esc-meta">{strings.wallet.disconnected}</p>
           ) : (
             <>
               <strong>{money(balance === 'low' ? 250000000 : 5000000000)}</strong>
               <span className="esc-meta">Preview fixture only</span>
             </>
           )}
-          <details className="esc-simulation">
-            <summary>
-              Preview wallet conditions <Icon name="chevron" size={13} />
-            </summary>
-            <label className="esc-state-picker">
-              Balance state
-              <select value={balance} onChange={(e) => onBalance(e.target.value)}>
-                <option value="live">Connected wallet</option>
-                <option value="sufficient">Sufficient test tokens (fixture)</option>
-                <option value="low">Insufficient test tokens</option>
-                <option value="gas">Insufficient test ETH</option>
-                <option value="rejected">Wallet rejected</option>
-                <option value="rpc">RPC unavailable</option>
-              </select>
-            </label>
-          </details>
+          {demoMode ? (
+            <details className="esc-simulation">
+              <summary>
+                Preview wallet conditions <Icon name="chevron" size={13} />
+              </summary>
+              <label className="esc-state-picker">
+                Balance state
+                <select value={balance} onChange={(e) => onBalance(e.target.value)}>
+                  <option value="live">Connected wallet</option>
+                  <option value="sufficient">Sufficient test tokens (fixture)</option>
+                  <option value="low">Insufficient test tokens</option>
+                  <option value="gas">Insufficient test ETH</option>
+                  <option value="rejected">Wallet rejected</option>
+                  <option value="rpc">RPC unavailable</option>
+                </select>
+              </label>
+            </details>
+          ) : null}
           {balance !== 'sufficient' && balance !== 'live' && (
             <ErrorState
               message={balance === 'low' ? `You need ${money(owed)}. Your wallet has ${money(250000000n)}.` : undefined}

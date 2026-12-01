@@ -25,10 +25,10 @@ export function CreateScreen({ demoMode, initialAccept = false }: { demoMode: bo
   const act = canAct(Boolean(address), role === 'viewer' ? ['viewer'] : [role]);
   const [draft, setDraft] = useState<AgreementDraft>({
     title: FIXTURE.agreement.title,
-    client: parties.client,
-    provider: parties.provider,
-    agent: parties.agent,
-    arbiter: parties.arbiter,
+    client: parties.client ?? '',
+    provider: parties.provider ?? '',
+    agent: parties.agent ?? '',
+    arbiter: parties.arbiter ?? '',
     token: chain.usdc.address,
     rows: FIXTURE.agreement.milestones.map((m) => ({
       label: m.title,

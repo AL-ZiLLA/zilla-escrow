@@ -2,13 +2,12 @@
 
 import { useState } from 'react';
 import { strings } from '@/lib/copy';
-import { money, REVIEW_NOW } from '@/lib/escrow/model';
+import { money } from '@/lib/escrow/model';
 import { partyAddresses } from '@/lib/escrow/fixture-ui';
 import { useFixtureDemo } from '@/lib/escrow/DemoProvider';
 import { DisputePanel } from '@/components/escrow/DisputePanel';
 import { MoneySummary } from '@/components/escrow/MoneySummary';
 import { StatusChip } from '@/components/escrow/StatusChip';
-import { HashValue } from '@/components/escrow/HashValue';
 import {
   FundsRules,
   PageTitle,
@@ -112,38 +111,53 @@ export function DisputeScreen({ demoMode }: { demoMode: boolean }) {
           <article className="esc-refund">
             <h3>Client · Take back held funds</h3>
             <p>{strings.dispute.refundHelp}</p>
-            <button
-              type="button"
-              className="esc-button"
-              disabled={!act || opened}
-              onClick={() => {
-                void run(strings.dispute.refund, async (ctx) => {
-                  const agreementId = ctx.chain.preparedAgreementId;
-                  if (agreementId === null) throw new Error(strings.hero.missing);
-                  return refundExpired(ctx.wallet, ctx.publicClient, ctx.chain, ctx.account, agreementId, disputeIndex);
-                }).catch(() => {});
-              }}
-            >
-              {strings.dispute.refund}
-            </button>
+            {act ? (
+              <button
+                type="button"
+                className="esc-button"
+                disabled={opened}
+                onClick={() => {
+                  void run(strings.dispute.refund, async (ctx) => {
+                    const agreementId = ctx.chain.preparedAgreementId;
+                    if (agreementId === null) throw new Error(strings.hero.missing);
+                    return refundExpired(
+                      ctx.wallet,
+                      ctx.publicClient,
+                      ctx.chain,
+                      ctx.account,
+                      agreementId,
+                      disputeIndex,
+                    );
+                  }).catch(() => {});
+                }}
+              >
+                {strings.dispute.refund}
+              </button>
+            ) : (
+              <p className="esc-meta">{strings.wallet.disconnected}</p>
+            )}
           </article>
           <article className="esc-refund">
             <h3>Provider · Claim payment</h3>
             <p>{strings.dispute.claimHelp}</p>
-            <button
-              type="button"
-              className="esc-button"
-              disabled={!act || d.releaseP2}
-              onClick={() => {
-                void run(strings.dispute.claim, async (ctx) => {
-                  const agreementId = ctx.chain.preparedAgreementId;
-                  if (agreementId === null) throw new Error(strings.hero.missing);
-                  return claimAfterReview(ctx.wallet, ctx.publicClient, ctx.chain, ctx.account, agreementId, 1n);
-                }).catch(() => {});
-              }}
-            >
-              {strings.dispute.claim}
-            </button>
+            {act ? (
+              <button
+                type="button"
+                className="esc-button"
+                disabled={d.releaseP2}
+                onClick={() => {
+                  void run(strings.dispute.claim, async (ctx) => {
+                    const agreementId = ctx.chain.preparedAgreementId;
+                    if (agreementId === null) throw new Error(strings.hero.missing);
+                    return claimAfterReview(ctx.wallet, ctx.publicClient, ctx.chain, ctx.account, agreementId, 1n);
+                  }).catch(() => {});
+                }}
+              >
+                {strings.dispute.claim}
+              </button>
+            ) : (
+              <p className="esc-meta">{strings.wallet.disconnected}</p>
+            )}
           </article>
           <FundsRules />
           <p className="esc-meta">{strings.dispute.timeout}</p>

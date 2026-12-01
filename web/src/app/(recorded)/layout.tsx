@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from 'next';
 import { Anton, Geist, Geist_Mono } from 'next/font/google';
-import { EscrowShell } from '@/components/escrow/EscrowShell';
 import { WalletProvider } from '@/lib/escrow/WalletProvider';
 import { DemoProvider } from '@/lib/escrow/DemoProvider';
 import { RegisterServiceWorker } from '@/components/pwa/RegisterServiceWorker';
@@ -9,6 +8,7 @@ import { appleWebApp, pwaOther, themeColor } from '@/lib/pwa';
 import '../globals.css';
 import '../refinement.css';
 import '@/components/escrow/design-core.css';
+import './recorded.css';
 
 const display = Anton({ weight: '400', subsets: ['latin'], variable: '--font-anton' });
 const sans = Geist({ subsets: ['latin'], variable: '--font-geist' });
@@ -27,14 +27,18 @@ export const viewport: Viewport = { themeColor, width: 'device-width', initialSc
 
 export default function RecordedLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" data-theme="dark" className={`${display.variable} ${sans.variable} ${mono.variable}`}>
-      <body className="min-h-dvh">
+    <html lang="en" suppressHydrationWarning className={`${display.variable} ${sans.variable} ${mono.variable}`}>
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "try{document.documentElement.dataset.theme=localStorage.getItem('zilla-escrow-theme')==='light'?'light':'dark'}catch(e){}",
+          }}
+        />
+      </head>
+      <body className="esc-recorded-root">
         <WalletProvider>
-          <DemoProvider>
-            <EscrowShell screen="recorded" workspace={false} showHeader={false}>
-              {children}
-            </EscrowShell>
-          </DemoProvider>
+          <DemoProvider>{children}</DemoProvider>
         </WalletProvider>
         <RegisterServiceWorker />
       </body>

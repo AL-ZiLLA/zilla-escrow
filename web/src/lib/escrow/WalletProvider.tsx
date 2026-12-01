@@ -93,10 +93,10 @@ export function WalletProvider({ children }: { children: ReactNode }) {
   const roles = useMemo(
     () =>
       detectRoles(address as Hex | null, {
-        client: parties.client,
-        provider: parties.provider,
-        agent: parties.agent,
-        arbiter: parties.arbiter,
+        client: parties.client ?? null,
+        provider: parties.provider ?? null,
+        agent: parties.agent ?? null,
+        arbiter: parties.arbiter ?? null,
       }),
     [address, parties],
   );

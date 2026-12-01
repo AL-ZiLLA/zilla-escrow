@@ -14,7 +14,7 @@ import { PageTitle, ScreenFrame, TxLiveRegion, canAct, useScreenRole, ViewerNoti
 
 export function FundScreen({ demoMode }: { demoMode: boolean }) {
   const role = useScreenRole(demoMode);
-  const { address, usdcBalance, appChain: chain } = useWallet();
+  const { address, appChain: chain } = useWallet();
   const d = useFixtureDemo();
   const { run, txNote } = useEscrowAction();
   const phases = fixturePhases();
@@ -22,7 +22,7 @@ export function FundScreen({ demoMode }: { demoMode: boolean }) {
   const phase = phases[2];
   const owed = 5_000_000;
   const done = d.fundP3;
-  const [balance, setBalance] = useState(address ? 'live' : 'sufficient');
+  const [balance, setBalance] = useState('live');
   const [steps, setSteps] = useState<TxStep[]>([
     { id: 'approve', label: 'Allow escrow to use 5.00 USDC', tx: { status: 'idle' } },
     { id: 'fund', label: 'Fund P3 into escrow', tx: { status: 'idle' } },
@@ -99,9 +99,10 @@ export function FundScreen({ demoMode }: { demoMode: boolean }) {
         done={done}
         topup={false}
         role={role}
-        balance={usdcBalance && balance === 'live' ? 'live' : balance}
+        balance={address ? (demoMode ? balance : 'live') : 'offline'}
         steps={steps}
         onBalance={setBalance}
+        demoMode={demoMode}
         onStep={act && role === 'client' ? (i) => void onStep(i) : () => {}}
         canFund={act && role === 'client' && chain.preparedAgreementId !== null}
       />
