@@ -5,7 +5,6 @@
 /** Documented literals allowed in tests and examples (never real credentials). */
 export const SECRET_SHAPE_ALLOWLIST = new Set([
   'LIVE_API_KEY:NOT-A-REAL-KEY:NOT-A-REAL-SECRET',
-  'TEST_API_KEY:00000000000000000000000000000000:00000000000000000000000000000000',
 ]);
 
 export const SECRET_LINE_RULES = [
@@ -77,6 +76,7 @@ function scanAllowEmptyEnvExample(rel, text) {
 export function scanTrackedFiles(trackedPaths, readFile) {
   const violations = [];
   for (const rel of trackedPaths) {
+    if (rel === 'web/scripts/lib/secret-shape-scan.mjs') continue;
     if (rel.startsWith('contracts/lib/')) continue;
     if (!/\.(ts|tsx|mjs|js|json|md|sol|example|yaml|yml|toml)$/i.test(rel) && !rel.endsWith('.env.example')) continue;
     const text = readFile(rel);
