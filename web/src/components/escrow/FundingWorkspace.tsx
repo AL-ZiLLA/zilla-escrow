@@ -137,7 +137,7 @@ export function FundingWorkspace({
               </label>
             </details>
           ) : null}
-          {balance !== 'sufficient' && balance !== 'live' && (
+          {balance !== 'sufficient' && balance !== 'live' && balance !== 'offline' && (
             <ErrorState
               message={balance === 'low' ? `You need ${money(owed)}. Your wallet has ${money(250000000n)}.` : undefined}
               code={
