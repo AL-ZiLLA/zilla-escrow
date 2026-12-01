@@ -1,0 +1,28 @@
+Zilla Escrow
+Copyright (c) 2026 Unicorn Development Group LLC (Zilla Labs)
+
+This repository is licensed under the Business Source License 1.1 (see
+LICENSE). The Change License is Apache License, Version 2.0. Commercial and
+production use are reserved to the Licensor, except for the Additional Use
+Grant in LICENSE (non-production use, including evaluation, grant-program
+review, and test-network use with no real funds). For each released version,
+the Change Date is four years from the date that version is first published.
+
+The on-chain ZillaEscrow v4 contracts were published with an MIT
+SPDX-License-Identifier in contracts/src/ZillaEscrow.sol at the time of
+deployment on Arbitrum Sepolia and Arc Testnet. That header is left unchanged
+so the repository source continues to match the deployed bytecode for
+verification. This NOTICE states that fact; it does not relicense those
+already-published copies.
+
+New first-party contracts, Foundry scripts, and tests in this repository use
+the SPDX identifier BUSL-1.1. The web app and other new first-party code in
+this repository are licensed under BSL 1.1.
+
+Third-party code keeps its own licenses. Do not change those files:
+
+- contracts/lib/openzeppelin-contracts — MIT
+- contracts/lib/forge-std — MIT / its bundled licenses
+
+The Zilla name, Zilla Labs name, and Zilla logo are trademarks and are not
+licensed for reuse by this repository's license.

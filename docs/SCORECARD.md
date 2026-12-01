@@ -1,3 +1,5 @@
+> Historical scorecard from an earlier review. Current test counts, networks, and license are in the root README.
+
 # Self-grading scorecard
 
 Graded 2026-10-27 (updated after the Arbitrum Sepolia run) against the rubric below. Each criterion is scored 0 to 10, and the total is the weighted average. Target: code at least 9.2 and design at least 9.2. This is a self-assessment by the build agent, not an outside review or an audit.

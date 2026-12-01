@@ -1,3 +1,5 @@
+> Historical report from the UI v2 / Sepolia v3 era. Current test counts, networks, and license are in the root README. Do not treat figures here as current.
+
 # Zilla Escrow: E2E test report (2026-10-28)
 
 Branch `ui-v2-integration`, PR #1 (not merged). Testnet only: Arbitrum Sepolia (chain 421614). Wallet and transaction actions in the escrow app are UI simulations; the real testnet record is at `/recorded`.
