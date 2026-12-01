@@ -6,6 +6,7 @@ import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 import {AgentSpendPolicy} from "../src/AgentSpendPolicy.sol";
 import {MockStablecoin} from "../src/mocks/MockStablecoin.sol";
 import {RevertingERC20} from "./mocks/RevertingERC20.sol";
+import {EighteenDecimalToken} from "./mocks/EighteenDecimalToken.sol";
 
 contract AgentSpendPolicyTest is Test {
     AgentSpendPolicy internal policy;
@@ -83,12 +84,14 @@ contract AgentSpendPolicyTest is Test {
     }
 
     function test_windowRollover_atPeriodEnd() public {
-        vm.warp(block.timestamp + PERIOD_SEC);
-        vm.startPrank(spender);
+        vm.prank(spender);
         policy.spend(recipient, PER_TX, bytes32("first"));
         assertEq(policy.windowSpent(), PER_TX);
-        vm.stopPrank();
-        assertEq(token.balanceOf(recipient), PER_TX);
+        vm.warp(policy.windowStart() + policy.periodSeconds());
+        vm.prank(spender);
+        policy.spend(recipient, PER_TX, bytes32("second"));
+        assertEq(policy.windowSpent(), PER_TX);
+        assertEq(token.balanceOf(recipient), PER_TX * 2);
     }
 
     function test_windowRollover_resetsSpentAfterPeriod() public {
@@ -155,6 +158,18 @@ contract AgentSpendPolicyTest is Test {
         vm.prank(other);
         vm.expectRevert(AgentSpendPolicy.NotOwner.selector);
         policy.setLimits(1, 1, 1);
+    }
+
+    function test_revert_constructor_nonSixDecimals() public {
+        EighteenDecimalToken bad = new EighteenDecimalToken();
+        vm.expectRevert(AgentSpendPolicy.TokenNotSixDecimals.selector);
+        new AgentSpendPolicy(IERC20(address(bad)), owner, spender);
+    }
+
+    function test_constructor_acceptsSixDecimalMock() public {
+        MockStablecoin six = new MockStablecoin();
+        AgentSpendPolicy p = new AgentSpendPolicy(IERC20(address(six)), owner, spender);
+        assertEq(address(p.token()), address(six));
     }
 
     function test_revert_zeroAddress_constructor() public {

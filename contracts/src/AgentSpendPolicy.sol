@@ -2,6 +2,7 @@
 pragma solidity 0.8.24;
 
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
+import {IERC20Metadata} from "@openzeppelin/contracts/token/ERC20/extensions/IERC20Metadata.sol";
 import {SafeERC20} from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
 
 /// @title AgentSpendPolicy
@@ -44,6 +45,7 @@ contract AgentSpendPolicy {
     error OverPeriodCap();
     error ZeroAmount();
     error ZeroAddress();
+    error TokenNotSixDecimals();
 
     modifier onlyOwner() {
         if (msg.sender != owner) revert NotOwner();
@@ -59,6 +61,7 @@ contract AgentSpendPolicy {
         if (address(token_) == address(0) || owner_ == address(0) || spender_ == address(0)) {
             revert ZeroAddress();
         }
+        if (IERC20Metadata(address(token_)).decimals() != 6) revert TokenNotSixDecimals();
         token = token_;
         owner = owner_;
         spender = spender_;
@@ -114,8 +117,8 @@ contract AgentSpendPolicy {
         uint256 nextWindow = windowSpent + amount;
         if (nextWindow > periodCap) revert OverPeriodCap();
 
-        token.safeTransfer(to, amount);
         windowSpent = nextWindow;
+        token.safeTransfer(to, amount);
         emit Spent(to, amount, ref, windowSpent);
     }
 
