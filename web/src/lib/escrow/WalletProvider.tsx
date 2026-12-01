@@ -43,7 +43,7 @@ type WalletContextValue = {
   ethBalance: string | null;
   connect: () => Promise<void>;
   disconnect: () => void;
-  switchToAppChain: () => Promise<void>;
+  switchToAppChain: (targetChainId?: number) => Promise<void>;
   refreshBalances: () => Promise<void>;
   walletClient: WalletClient | null;
   publicClient: ReturnType<typeof createPublicClient> | null;
@@ -139,7 +139,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
           args: [address],
         }),
       ]);
-      setEthBalance(formatUnits(eth, 18));
+      setEthBalance(formatUnits(eth, appChain.nativeCurrency.decimals));
       setUsdcBalance(formatUnits(usdcRaw as bigint, appChain.usdc.decimals));
     } catch {
       setUsdcBalance(null);
@@ -176,10 +176,12 @@ export function WalletProvider({ children }: { children: ReactNode }) {
     setEthBalance(null);
   }, []);
 
-  const switchToAppChain = useCallback(async () => {
+  const switchToAppChain = useCallback(async (targetChainId?: number) => {
     const provider = getProvider();
     if (!provider) throw new Error('No injected wallet');
-    const hexId = `0x${appChain.chainId.toString(16)}`;
+    const target = (targetChainId != null ? getChain(targetChainId) : appChain) ?? appChain;
+    const hexId = `0x${target.chainId.toString(16)}`;
+    const targetRpc = chainRpcUrl(target);
     try {
       await provider.request({
         method: 'wallet_switchEthereumChain',
@@ -193,10 +195,10 @@ export function WalletProvider({ children }: { children: ReactNode }) {
           params: [
             {
               chainId: hexId,
-              chainName: appChain.name,
-              rpcUrls: [rpcUrl],
-              nativeCurrency: appChain.nativeCurrency,
-              blockExplorerUrls: [appChain.explorer],
+              chainName: target.name,
+              rpcUrls: [targetRpc],
+              nativeCurrency: target.nativeCurrency,
+              blockExplorerUrls: [target.explorer],
             },
           ],
         });
@@ -205,7 +207,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
       }
     }
     await readChainId(provider);
-  }, [appChain, readChainId, rpcUrl]);
+  }, [appChain, readChainId]);
 
   useEffect(() => {
     const provider = getProvider();

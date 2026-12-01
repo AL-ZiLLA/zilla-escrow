@@ -2,6 +2,7 @@
 
 import { enabledChains } from '@/lib/chains/config';
 import { strings } from '@/lib/copy';
+import { withChain } from '@/lib/chains/networkUi';
 import { useWallet } from '@/lib/escrow/WalletProvider';
 
 export function NetworkSelector() {
@@ -22,7 +23,7 @@ export function NetworkSelector() {
                 aria-pressed={appChain.chainId === c.chainId}
                 onClick={() => {
                   setSelectedChainId(c.chainId);
-                  if (chainId !== c.chainId) void switchToAppChain();
+                  if (chainId !== c.chainId) void switchToAppChain(c.chainId);
                 }}
               >
                 {c.name}
@@ -41,7 +42,7 @@ export function NetworkSelector() {
       <span className="esc-network-name">{appChain.name}</span>
       {!ok && chainId !== null ? (
         <button type="button" className="esc-button" onClick={() => void switchToAppChain()}>
-          {strings.wallet.switch}
+          {withChain(strings.wallet.switch, appChain)}
         </button>
       ) : null}
     </div>

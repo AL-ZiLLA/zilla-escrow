@@ -7,7 +7,7 @@ export default function manifest(): MetadataRoute.Manifest {
     id: '/',
     name: 'Zilla Escrow',
     short_name: 'Zilla Escrow',
-    description: 'Milestone escrow for service work. Testnet demo on Arbitrum Sepolia. Not audited.',
+    description: 'Milestone escrow for service work. Testnet demo on Arc Testnet and Arbitrum Sepolia. Not audited.',
     start_url: '/',
     scope: '/',
     display: 'standalone',

@@ -1,17 +1,22 @@
+'use client';
+
 import { txURL, type Hex, type TxState } from '../../lib/escrow/design-model';
+import { strings } from '@/lib/copy';
+import { withChain } from '@/lib/chains/networkUi';
+import { useWallet } from '@/lib/escrow/WalletProvider';
 
 export type TxStep = { id: string; label: string; tx: TxState };
 
-function stepLabel(s: TxState): string {
+function stepLabel(s: TxState, network: string): string {
   switch (s.status) {
     case 'idle':
       return 'Ready';
     case 'waiting':
       return 'Waiting for wallet';
     case 'pending':
-      return 'Waiting for Arbitrum Sepolia';
+      return withChain(strings.tx.pending, { name: network, nativeCurrency: { symbol: '' } });
     case 'confirmed':
-      return 'Confirmed on Arbitrum Sepolia';
+      return withChain(strings.tx.confirmed, { name: network, nativeCurrency: { symbol: '' } });
     case 'failed':
       return 'Failed';
     case 'unknown':
@@ -29,6 +34,7 @@ function stepHash(s: TxState): Hex | null {
 }
 
 export function TxStepper({ steps }: { steps: readonly TxStep[] }) {
+  const { appChain: chain } = useWallet();
   return (
     <ol className="ze-steps">
       {steps.map((step, i) => {
@@ -41,7 +47,7 @@ export function TxStepper({ steps }: { steps: readonly TxStep[] }) {
             <div>
               <h3>{step.label}</h3>
               <p role="status" aria-live="polite" aria-atomic="true">
-                {stepLabel(tx)}
+                {stepLabel(tx, chain.name)}
               </p>
               {tx.status === 'failed' && <p>{tx.message}</p>}
               {tx.status === 'unknown' && <p>Check the transaction status before trying again.</p>}

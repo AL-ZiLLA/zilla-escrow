@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { strings } from '@/lib/copy';
+import { withChain } from '@/lib/chains/networkUi';
 import { useWallet } from '@/lib/escrow/WalletProvider';
 import { TestnetBadge } from './TestnetBadge';
 import { WalletChip } from './WalletChip';
@@ -45,7 +46,7 @@ export function Header({
           <WalletChip address={address} role={role} roles={roles} onConnect={onConnect} />
         </div>
       </div>
-      <TestnetBadge />
+      <TestnetBadge label={withChain(strings.global.badge, appChain)} />
     </header>
   );
 }
