@@ -64,3 +64,11 @@ whether the v4 timeout path is enabled.
 The live demo is a password-gated Next.js app over these contracts. The
 `/recorded` route replays an earlier Arbitrum Sepolia v3 run that used a mock
 token, not official USDC.
+
+## Companion demo caps (not escrow)
+
+A separate in-contract budget guard (companion Solidity module under `contracts/src/`) holds
+funds and lets a designated Circle SCA spender pay only allowlisted fictional
+demo recipients within owner-set caps. It does not import or wrap `ZillaEscrow`,
+does not participate in milestone fund or release, and is not live on Arc until
+an operator deploys and a follow-up config PR sets `spendPolicy` in chain config.

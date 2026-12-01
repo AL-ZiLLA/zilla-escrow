@@ -31,33 +31,36 @@ test('always forbidden self-test', () => {
 });
 
 test('gated claims fail without config', () => {
-  const flags = { hasAgentProfile: false, hasGasStationVerified: false };
+  const flags = { hasAgentProfile: false, hasGasStationVerified: false, hasSpendPolicy: false };
   assert.ok(violationForLine('Shipped with Circle Wallet today', 'README.md', flags));
   assert.ok(violationForLine('ERC-8004 on Arc', 'copy.json', flags));
   assert.ok(violationForLine('Gas Station sponsors gas', 'docs/x.md', flags));
+  assert.ok(violationForLine('AgentSpendPolicy on Arc', 'docs/x.md', flags));
+  assert.ok(violationForLine('in-contract spend limit', 'docs/x.md', flags));
 });
 
 test('gated claims allowed with mocked config flags', () => {
-  const flags = { hasAgentProfile: true, hasGasStationVerified: true };
+  const flags = { hasAgentProfile: true, hasGasStationVerified: true, hasSpendPolicy: true };
   assert.equal(violationForLine('Circle Wallet + ERC-8004', 'README.md', flags), null);
   assert.equal(violationForLine('Gas Station verified', 'README.md', flags), null);
+  assert.equal(violationForLine('AgentSpendPolicy caps', 'README.md', flags), null);
 });
 
 test('CCTP still forbidden with profile', () => {
-  const flags = { hasAgentProfile: true, hasGasStationVerified: true };
+  const flags = { hasAgentProfile: true, hasGasStationVerified: true, hasSpendPolicy: true };
   for (const rule of GATED_CLAIMS) rule.re.lastIndex = 0;
   assert.ok(violationForLine('Uses CCTP bridge', 'README.md', flags));
 });
 
 test('Bridge Kit, Gateway and Paymaster always forbidden', () => {
-  const flags = { hasAgentProfile: true, hasGasStationVerified: true };
+  const flags = { hasAgentProfile: true, hasGasStationVerified: true, hasSpendPolicy: true };
   assert.ok(violationForLine('Uses Bridge Kit for USDC', 'README.md', flags));
   assert.ok(violationForLine('Circle Gateway unified balance', 'README.md', flags));
   assert.ok(violationForLine('Paymaster sponsors gas', 'README.md', flags));
 });
 
 test('root README Circle Wallet claim fails without agentProfile', () => {
-  const flags = { hasAgentProfile: false, hasGasStationVerified: false };
+  const flags = { hasAgentProfile: false, hasGasStationVerified: false, hasSpendPolicy: false };
   assert.ok(violationForLine('Deployed Circle Wallet for the agent.', 'README.md', flags));
 });
 

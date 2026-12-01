@@ -15,6 +15,8 @@ export const GATED_CLAIMS = [
   { name: 'Circle Wallet', re: /\bCircle\s+Wallet/i, needs: 'agentProfile' },
   { name: 'ERC-8004', re: /\bERC-8004\b/i, needs: 'agentProfile' },
   { name: 'Gas Station', re: /\bGas\s+Station\b/i, needs: 'gasStationVerified' },
+  { name: 'AgentSpendPolicy', re: /\bAgentSpendPolicy\b/i, needs: 'spendPolicy' },
+  { name: 'spend limit', re: /\bspend\s+limit/i, needs: 'spendPolicy' },
 ];
 
 /** Implementation files that may contain gated labels but only render when config allows. */
@@ -38,7 +40,8 @@ export const GATED_LABEL_ALLOWLIST = [
 export function parseChainConfigFlags(configText) {
   const hasAgentProfile = /agentProfile\s*:\s*\{/.test(configText);
   const hasGasStationVerified = /gasStationVerified\s*:\s*true/.test(configText);
-  return { hasAgentProfile, hasGasStationVerified };
+  const hasSpendPolicy = /spendPolicy\s*:\s*\{/.test(configText);
+  return { hasAgentProfile, hasGasStationVerified, hasSpendPolicy };
 }
 
 /** ADR-ZE-4 prose may name Arc mainnet (5042) only in explicit negation (forbidden target). */
@@ -70,6 +73,9 @@ export function violationForLine(text, rel, flags) {
     }
     if (rule.needs === 'gasStationVerified' && !flags.hasGasStationVerified) {
       return `${rel}: Gas Station claim without gasStationVerified in chain config`;
+    }
+    if (rule.needs === 'spendPolicy' && !flags.hasSpendPolicy) {
+      return `${rel}: ${rule.name} claim without spendPolicy in chain config`;
     }
   }
   return null;

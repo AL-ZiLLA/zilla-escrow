@@ -8,6 +8,7 @@ import {
   isRefusedChainId,
 } from '../scripts/agent/lib/chain-guard';
 import { encodeIdentityRegister, encodeSetAgent, encodeSubmitProof } from '../scripts/agent/lib/calldata';
+import { encodeSpend } from '../scripts/agent/lib/spend-calldata';
 import { assertTestnetApiKey, missingCredentialMessage } from '../scripts/agent/lib/credentials';
 import { IDENTITY_REGISTRY } from '../scripts/agent/lib/constants';
 import { buildCreateAgentWalletDryRunBody } from '../scripts/agent/lib/create-wallet-body';
@@ -72,4 +73,15 @@ test('create-wallet dry-run body is SCA on ARC-TESTNET', () => {
   const body = buildCreateAgentWalletDryRunBody('Zilla delivery agent (Arc Testnet)');
   assert.equal(body.wallets.accountType, 'SCA');
   assert.deepEqual(body.wallets.blockchains, ['ARC-TESTNET']);
+});
+
+test('spend calldata matches AgentSpendPolicy ABI', () => {
+  const to = '0x2222222222222222222222222222222222222222';
+  const ref = `0x${'aa'.repeat(32)}` as const;
+  const expected = encodeFunctionData({
+    abi: parseAbi(['function spend(address,uint256,bytes32)']),
+    functionName: 'spend',
+    args: [to, 1_000_000n, ref],
+  });
+  assert.equal(encodeSpend(to, 1_000_000n, ref), expected);
 });

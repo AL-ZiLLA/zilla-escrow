@@ -9,6 +9,16 @@ export type AgentProfile = {
   gasStationVerified?: boolean;
 };
 
+/** Operator sets after Arc deploy + Blockscout verify; absence means no live in-contract cap claim. */
+export type SpendPolicyConfig = {
+  address: Address;
+  explorer: string;
+  /** Documented demo caps (6-decimal ERC-20 units); must match on-chain setLimits after operator deploy. */
+  perTxCap: bigint;
+  periodCap: bigint;
+  periodSeconds: number;
+};
+
 /** Arc Testnet identity registry addresses (docs.arc.io/arc/references/contract-addresses.md). */
 export type Erc8004Registries = {
   identity: Address;
@@ -32,4 +42,5 @@ export type ChainConfig = {
   enabled: boolean;
   erc8004?: Erc8004Registries;
   agentProfile?: AgentProfile;
+  spendPolicy?: SpendPolicyConfig;
 };

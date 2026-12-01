@@ -212,8 +212,8 @@ for (const file of claimFiles) {
 }
 
 // Self-test: gated policy module matches expectations
-const mockOff = { hasAgentProfile: false, hasGasStationVerified: false };
-const mockOn = { hasAgentProfile: true, hasGasStationVerified: true };
+const mockOff = { hasAgentProfile: false, hasGasStationVerified: false, hasSpendPolicy: false };
+const mockOn = { hasAgentProfile: true, hasGasStationVerified: true, hasSpendPolicy: true };
 if (!violationForLine('Circle Wallet live', 'x.md', mockOff)) {
   console.error('Self-test fail: Circle Wallet should fail without agentProfile');
   process.exit(2);
@@ -232,6 +232,14 @@ if (violationForLine('Gas Station sponsors', 'x.md', mockOn)) {
 }
 if (!violationForLine('CCTP bridge', 'x.md', mockOn)) {
   console.error('Self-test fail: CCTP should always fail');
+  process.exit(2);
+}
+if (!violationForLine('AgentSpendPolicy live', 'x.md', mockOff)) {
+  console.error('Self-test fail: AgentSpendPolicy should fail without spendPolicy');
+  process.exit(2);
+}
+if (violationForLine('AgentSpendPolicy live', 'x.md', mockOn)) {
+  console.error('Self-test fail: AgentSpendPolicy should pass with spendPolicy');
   process.exit(2);
 }
 if (!violationForLine('Now using Circle Wallet in production', 'README.md', mockOff)) {
