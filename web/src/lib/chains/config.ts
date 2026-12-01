@@ -55,6 +55,16 @@ export const CHAINS: readonly ChainConfig[] = [
       kind: 'circle-wallet',
       erc8004AgentId: 898346n,
     },
+    // AgentSpendPolicy (C2), official Arc USDC, Blockscout-verified.
+    // Deploy tx 0xa2120f4ceb1e3fc6cef4c75a261384b5b86f2f3b290da962b0e2f3f3ce49c2ed,
+    // setLimits(1000000, 2000000, 86400) tx 0x15bd6608e4cfacc367a9a8f6fdac69cd569c58121ae092cdfbeb4698bdd7d758.
+    spendPolicy: {
+      address: '0x42650294cBcD5FE88B06198CebA89C7fC81a3FeE',
+      explorer: 'https://explorer.testnet.arc.io/address/0x42650294cBcD5FE88B06198CebA89C7fC81a3FeE',
+      perTxCap: 1000000n,
+      periodCap: 2000000n,
+      periodSeconds: 86400,
+    },
   },
   {
     chainId: 421614,
