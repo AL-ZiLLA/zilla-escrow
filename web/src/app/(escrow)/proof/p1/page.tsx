@@ -1,2 +1,6 @@
-import { DemoScreen } from '@/components/escrow/DemoScreen';
-export default function Page(){return <DemoScreen screen="proof" proofIndex={0}/>;}
+import { ProofScreen } from '@/components/escrow/screens/ProofScreen';
+import { serverDemoMode } from '@/lib/escrow/demo-mode';
+
+export default function Page() {
+  return <ProofScreen demoMode={serverDemoMode()} proofIndex={0} />;
+}

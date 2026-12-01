@@ -22,11 +22,24 @@ export const errors: Record<string, string> = {
   UnknownChangeOrder: 'This change order does not exist. Refresh the agreement.',
   ReentrancyGuardReentrantCall: 'The contract blocked this request. Refresh and try once more.',
   SafeERC20FailedOperation: 'The token transfer failed. Check the token balance and allowance.',
-  ERC20InsufficientAllowance: 'Allow the escrow contract to use the required mUSDC first.',
-  ERC20InsufficientBalance: 'Your test token balance is too low. Get test mUSDC before funding.',
+  ERC20InsufficientAllowance: 'Allow the escrow contract to use the required USDC first.',
+  ERC20InsufficientBalance: 'Your test token balance is too low. Get test USDC before funding.',
   UserRejected: 'You cancelled in your wallet. Nothing was sent.',
   WrongNetwork: 'Switch to Arbitrum Sepolia to continue.',
-  InsufficientToken: 'You need 1,800.00 mUSDC. Your wallet has 250.00 mUSDC.',
+  InsufficientToken: 'You need 1,800.00 USDC. Your wallet has 250.00 USDC.',
   InsufficientGas: 'You need test ETH to pay the network fee. Get test ETH and retry.',
   RPC: 'We could not reach Arbitrum Sepolia. Check the transaction receipt before retrying a payment.',
 };
+
+export function mapWriteError(err: unknown): string {
+  const message = err instanceof Error ? err.message : String(err);
+  if (/user rejected|user denied|ACTION_REJECTED|4001/i.test(message)) return errors.UserRejected;
+  if (/insufficient funds for gas|insufficient funds/i.test(message)) return errors.InsufficientGas;
+  if (/allowance|ERC20InsufficientAllowance/i.test(message)) return errors.ERC20InsufficientAllowance;
+  if (/balance|ERC20InsufficientBalance|InsufficientToken/i.test(message)) return errors.ERC20InsufficientBalance;
+  if (/fetch|network|timeout|ECONNREFUSED/i.test(message)) return errors.RPC;
+  for (const [key, copy] of Object.entries(errors)) {
+    if (message.includes(key)) return copy;
+  }
+  return message || 'Transaction failed. Refresh and try again.';
+}

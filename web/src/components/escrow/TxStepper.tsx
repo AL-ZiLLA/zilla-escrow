@@ -1,7 +1,67 @@
-import type { TxStep } from '@/lib/escrow/model';
-import { HashValue } from './HashValue';
-import {Icon} from './Icon';
-export function TxStepper({ steps, onStep, disabled = false, simulated = false }: { steps: TxStep[]; onStep?: (index: number) => void; disabled?: boolean; simulated?: boolean }) {
-  const active=steps.findIndex(step=>step.status!=='Confirmed');
-  return <section aria-label="Transaction progress"><ol className="esc-stepper">{steps.map((step, i) => <li key={step.id} className={`${i===active?'is-current':''} ${step.status==='Confirmed'?'is-complete':''}`} aria-current={i===active?'step':undefined}><span className={`esc-step-num ${step.status === 'Confirmed' ? 'green' : ''}`}>{step.status === 'Confirmed' ? <Icon name="check" size={16}/> : `0${i+1}`}</span><div><div className="esc-step-title"><h3>{step.label}</h3><span className="esc-step-state">{step.status==='Confirmed'?'Complete':i===active?'Current step':'Up next'}</span></div><p role="status" aria-live="polite">{step.status === 'Pending' ? 'Waiting for Arbitrum Sepolia' : step.status}{simulated && step.status !== 'Ready' && ' · UI preview'}</p>{step.status==='Ready'&&<p className="esc-step-explanation">{i===0?'Permission for this amount only. No payment is sent yet.':'The approved amount moves into escrow, ready for delivery.'}</p>}{step.txHash && <HashValue value={step.txHash} kind="tx"/>}{onStep && step.status !== 'Confirmed' && <button className={`esc-button ${i===active?'primary':''}`} disabled={disabled || (i > 0 && steps[i - 1].status !== 'Confirmed')} onClick={() => onStep(i)}>{step.status === 'Ready' || step.status === 'Failed' ? i===0?'Allow mUSDC · preview':'Fund milestone · preview' : step.status === 'Waiting for wallet' ? 'Preview pending' : 'Preview confirmation'}<Icon name="arrow" size={14}/></button>}</div></li>)}</ol>{simulated&&<p className="esc-transaction-footnote">UI preview. These controls simulate wallet steps. No transaction is sent.</p>}</section>;
+import { txURL, type Hex, type TxState } from '../../lib/escrow/design-model';
+
+export type TxStep = { id: string; label: string; tx: TxState };
+
+function stepLabel(s: TxState): string {
+  switch (s.status) {
+    case 'idle':
+      return 'Ready';
+    case 'waiting':
+      return 'Waiting for wallet';
+    case 'pending':
+      return 'Waiting for Arbitrum Sepolia';
+    case 'confirmed':
+      return 'Confirmed on Arbitrum Sepolia';
+    case 'failed':
+      return 'Failed';
+    case 'unknown':
+      return 'Status unknown';
+    default:
+      return 'Ready';
+  }
+}
+
+function stepHash(s: TxState): Hex | null {
+  if (s.status === 'confirmed') return s.receipt.hash;
+  if (s.status === 'pending') return s.hash;
+  if (s.status === 'failed' && s.hash) return s.hash;
+  return null;
+}
+
+export function TxStepper({ steps }: { steps: readonly TxStep[] }) {
+  return (
+    <ol className="ze-steps">
+      {steps.map((step, i) => {
+        const tx = step.tx;
+        const hash = stepHash(tx);
+        const confirmed = tx.status === 'confirmed';
+        return (
+          <li key={step.id}>
+            <span aria-hidden="true">{i + 1}</span>
+            <div>
+              <h3>{step.label}</h3>
+              <p role="status" aria-live="polite" aria-atomic="true">
+                {stepLabel(tx)}
+              </p>
+              {tx.status === 'failed' && <p>{tx.message}</p>}
+              {tx.status === 'unknown' && <p>Check the transaction status before trying again.</p>}
+              {tx.status === 'pending' && hash ? (
+                <p>
+                  Submitted hash: <a href={txURL(hash)} target="_blank" rel="noreferrer">{hash.slice(0, 10)}…</a>
+                </p>
+              ) : null}
+              {confirmed && hash ? (
+                <>
+                  <a href={txURL(hash)} target="_blank" rel="noreferrer">
+                    View transaction on Arbiscan
+                  </a>
+                  <p>Block {tx.receipt.blockNumber.toString()}</p>
+                </>
+              ) : null}
+            </div>
+          </li>
+        );
+      })}
+    </ol>
+  );
 }

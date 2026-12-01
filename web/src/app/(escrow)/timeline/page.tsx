@@ -1,2 +1,6 @@
-import { DemoScreen } from '@/components/escrow/DemoScreen';
-export default function Page() { return <DemoScreen screen="timeline"/>; }
+import { TimelineScreen } from '@/components/escrow/screens/TimelineScreen';
+import { serverDemoMode } from '@/lib/escrow/demo-mode';
+
+export default function Page() {
+  return <TimelineScreen demoMode={serverDemoMode()} />;
+}

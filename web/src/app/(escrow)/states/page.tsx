@@ -1,2 +1,8 @@
-import { DemoScreen } from '@/components/escrow/DemoScreen';
-export default function Page() { return <DemoScreen screen="states"/>; }
+import { notFound } from 'next/navigation';
+import { StatesScreen } from '@/components/escrow/screens/StatesScreen';
+import { serverDemoMode } from '@/lib/escrow/demo-mode';
+
+export default function Page() {
+  if (!serverDemoMode()) notFound();
+  return <StatesScreen demoMode={true} />;
+}

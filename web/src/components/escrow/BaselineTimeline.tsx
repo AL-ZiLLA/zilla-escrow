@@ -1,5 +1,6 @@
-import { date, type Sample } from '@/lib/escrow/model';
-export function BaselineTimeline({ data }: { data: Sample }) {
+import legacySample from '@/data/escrow/legacy-demo-agreement.json';
+import { date } from '@/lib/escrow/model';
+export function BaselineTimeline({ data }: { data: typeof legacySample }) {
   const { scope, escrow } = data;
   const domainStart = Date.parse('2026-11-01');
   const domainSpan = Date.parse('2027-02-01') - domainStart;

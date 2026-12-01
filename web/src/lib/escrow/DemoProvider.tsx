@@ -1,24 +1,63 @@
 'use client';
+
 import { createContext, useContext, useState, type ReactNode } from 'react';
-import { sample, type Role } from './model';
+import {
+  DEFAULT_SNAPSHOT_ID,
+  buildLegacyMilestones,
+  legacyTotalsFromSnapshot,
+  moneyTotals,
+} from '@/lib/escrow/fixture-ui';
+import type { Role } from '@/lib/escrow/design-model';
+
 const Context = createContext<{
-  role: Role; setRole: (role: Role) => void;
-  released: boolean; setReleased: (value: boolean) => void;
-  funded: boolean; setFunded: (value: boolean) => void;
+  role: Role;
+  setRole: (role: Role) => void;
+  releaseP2: boolean;
+  setReleaseP2: (value: boolean) => void;
+  fundP3: boolean;
+  setFundP3: (value: boolean) => void;
 } | null>(null);
+
 export function DemoProvider({ children }: { children: ReactNode }) {
-  const [role, setRole] = useState<Role>('client');
-  const [released, setReleased] = useState(false);
-  const [funded, setFunded] = useState(false);
-  return <Context value={{role,setRole,released,setReleased,funded,setFunded}}>{children}</Context>;
+  const [role, setRole] = useState<Role>('viewer');
+  const [releaseP2, setReleaseP2] = useState(false);
+  const [fundP3, setFundP3] = useState(false);
+  return (
+    <Context
+      value={{
+        role,
+        setRole,
+        releaseP2,
+        setReleaseP2,
+        fundP3,
+        setFundP3,
+      }}
+    >
+      {children}
+    </Context>
+  );
 }
-export function useDemo() {
+
+export function useFixtureDemo() {
   const context = useContext(Context);
   if (!context) throw new Error('DemoProvider is required');
-  const milestones = sample.escrow.milestones.map(m => context.released && m.index === 1 ? {...m,status:'Released',funded:0,released:m.amount} : context.funded && m.index === 3 ? {...m,status:'Funded',funded:m.amount} : m);
-  const totals = {...sample.escrow.totals,
-    escrow_balance: sample.escrow.totals.escrow_balance - (context.released ? 3500000000 : 0) + (context.funded ? 1800000000 : 0),
-    released: sample.escrow.totals.released + (context.released ? 3500000000 : 0),
-    unfunded: context.funded ? 0 : sample.escrow.totals.unfunded};
-  return {...context,milestones,totals};
+  const patch = { releaseP2: context.releaseP2, fundP3: context.fundP3 };
+  const milestones = buildLegacyMilestones(DEFAULT_SNAPSHOT_ID, patch);
+  const totals = legacyTotalsFromSnapshot(DEFAULT_SNAPSHOT_ID, patch);
+  return {
+    ...context,
+    snapshotId: DEFAULT_SNAPSHOT_ID,
+    milestones,
+    totals,
+    moneyTotals: moneyTotals(DEFAULT_SNAPSHOT_ID, patch),
+    released: context.releaseP2,
+    setReleased: context.setReleaseP2,
+    funded: context.fundP3,
+    setFunded: context.setFundP3,
+  };
+}
+
+/** @deprecated Preview role state; prefer useFixtureDemo for agreement data. */
+export function useDemo() {
+  return useFixtureDemo();
 }

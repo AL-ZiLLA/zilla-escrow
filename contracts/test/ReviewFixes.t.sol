@@ -271,12 +271,14 @@ contract ReviewFixesTest is Base {
         escrow.claimAfterReview(id, 1);
 
         vm.warp(uint256(escrow.disputedAt(id, 1)) + escrow.ARBITER_TIMEOUT());
+        uint256 dueGrace = uint256(escrow.getMilestone(id, 1).dueDate) + escrow.REFUND_GRACE();
+        vm.warp(dueGrace + 1);
         uint256 p0 = usd.balanceOf(provider);
         uint256 c0 = usd.balanceOf(client);
         vm.prank(provider);
         escrow.resolveDisputeAfterTimeout(id, 1);
-        assertEq(usd.balanceOf(provider) - p0, M1 / 2);
-        assertEq(usd.balanceOf(client) - c0, M1 - M1 / 2);
+        assertEq(usd.balanceOf(client) - c0, M1);
+        assertEq(usd.balanceOf(provider), p0);
     }
 
     /// R3: with no proof, the timeout refund waits for due date + REFUND_GRACE as well, so an
