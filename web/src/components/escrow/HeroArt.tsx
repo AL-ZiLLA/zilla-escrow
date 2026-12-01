@@ -3,20 +3,24 @@ import { useEffect, useRef, useState } from 'react';
 import { strings } from '@/lib/copy';
 
 function readPaused() {
-  if (typeof window === 'undefined') return true;
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
   return reduced.matches || localStorage.getItem('zilla-escrow-hero-paused') === 'true';
 }
 
 export function HeroArt({ src = '/zilla-z-3d.png' }: { src?: string }) {
-  const [paused, setPaused] = useState(readPaused);
+  const [paused, setPaused] = useState(true);
   const [offscreen, setOffscreen] = useState(false);
   const [hidden, setHidden] = useState(false);
-  const [systemReducedMotion, setSystemReducedMotion] = useState(
-    () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches,
-  );
+  const [systemReducedMotion, setSystemReducedMotion] = useState(false);
+  const [hydrated, setHydrated] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
+    /* eslint-disable react-hooks/set-state-in-effect -- sync client-only prefs after hydration (N2) */
+    setHydrated(true);
+    setPaused(readPaused());
+    setSystemReducedMotion(window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    /* eslint-enable react-hooks/set-state-in-effect */
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
     const motion = () => {
       setSystemReducedMotion(reduced.matches);
@@ -33,6 +37,9 @@ export function HeroArt({ src = '/zilla-z-3d.png' }: { src?: string }) {
       document.removeEventListener('visibilitychange', visibility);
     };
   }, []);
+
+  const showToggle = hydrated && !systemReducedMotion;
+
   return (
     <div ref={ref} className="ze-hero-art">
       {/* Supplied decorative asset. Never substitute a generated mark. */}
@@ -44,22 +51,23 @@ export function HeroArt({ src = '/zilla-z-3d.png' }: { src?: string }) {
         alt=""
         style={{ animationPlayState: paused || offscreen || hidden ? 'paused' : 'running' }}
       />
-      {!systemReducedMotion ? (
+      {showToggle ? (
         <button
           type="button"
           className="esc-hero-toggle"
           onClick={() => {
             setPaused((v) => {
-              localStorage.setItem('zilla-escrow-hero-paused', String(!v));
-              return !v;
+              const next = !v;
+              localStorage.setItem('zilla-escrow-hero-paused', String(next));
+              return next;
             });
           }}
         >
           {paused ? strings.hero.resume : strings.hero.pause}
         </button>
-      ) : (
+      ) : systemReducedMotion ? (
         <p className="esc-meta esc-hero-motion-off">Motion off (system setting)</p>
-      )}
+      ) : null}
     </div>
   );
 }
