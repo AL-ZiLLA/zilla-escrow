@@ -3,7 +3,6 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { strings } from '@/lib/copy';
-import { partyAddresses } from '@/lib/escrow/fixture-ui';
 import { getChainId } from '@/lib/escrow/design-model';
 import { useWallet } from '@/lib/escrow/WalletProvider';
 import { ErrorState } from '@/components/escrow/ErrorState';
@@ -14,7 +13,6 @@ import { PageTitle, ScreenFrame, TxLiveRegion, useScreenRole } from './shared';
 export function ConnectScreen({ demoMode }: { demoMode: boolean }) {
   const role = useScreenRole(demoMode);
   const { address, connect, connecting, chainId, switchToAppChain, appChain: chain } = useWallet();
-  const parties = partyAddresses();
   const [status, setStatus] = useState<string>('');
 
   const wrongNetwork = address && chainId !== null && chainId !== getChainId();
@@ -97,7 +95,8 @@ export function ConnectScreen({ demoMode }: { demoMode: boolean }) {
             {strings.faucet.USDC}
           </a>
           <p className="esc-meta">
-            Demo parties: client <code>{parties.client.slice(0, 10)}…</code>
+            Party names come from the design fixture. Wallet addresses appear only after you create and accept an
+            agreement on chain.
           </p>
         </section>
       </div>

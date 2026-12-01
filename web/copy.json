@@ -266,8 +266,11 @@
   },
   "recorded": {
     "title": "A run you can inspect.",
-    "current": "Official test USDC · Current run",
+    "current": "Official test USDC",
+    "currentMissing": "No official-USDC agreement run is recorded yet. After the v4 contract deploys on Arbitrum Sepolia, a new run will appear here.",
     "missing": "The official-USDC run has not been recorded yet.",
+    "mockToken": "Token (mock test token, v3 prior version)",
+    "mockRunEyebrow": "Prior version · October mock token run",
     "prior": "Prior version · Mock token",
     "priorBody": "Earlier transactions used a mock test token with no value. They do not verify an official-USDC run.",
     "live": "Read live contract state",

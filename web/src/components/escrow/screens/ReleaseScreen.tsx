@@ -51,15 +51,23 @@ export function ReleaseScreen({ demoMode }: { demoMode: boolean }) {
         <p>
           {strings.release.to}: {parties.roles.provider}
         </p>
-        <HashValue value={parties.provider} kind="address" />
+        {parties.provider ? (
+          <HashValue value={parties.provider} kind="address" />
+        ) : (
+          <p className="esc-meta">Provider wallet will appear after this agreement is accepted on chain.</p>
+        )}
         <ul>
           {phases[1].deliverables.map((x) => (
             <li key={x.id}>{x.label}</li>
           ))}
         </ul>
         <p className="esc-notice">{strings.release.final}</p>
-        {m.proof ? <HashValue value={m.proof.proof_hash} /> : null}
-        {act && !d.releaseP2 ? (
+        {m.proof ? (
+          <HashValue value={m.proof.proof_hash} />
+        ) : (
+          <p className="esc-meta">Proof hash will appear after delivery evidence is posted on chain.</p>
+        )}
+        {act && !d.releaseP2 && parties.provider && m.proof ? (
           <button
             type="button"
             className="esc-button primary esc-mobile-primary"
@@ -75,25 +83,34 @@ export function ReleaseScreen({ demoMode }: { demoMode: boolean }) {
         </Link>
         <FundsRules />
       </section>
-      <ReleaseDialog
-        open={open}
-        amount={BigInt(m.amount)}
-        providerAddress={parties.provider}
-        providerName={parties.roles.provider}
-        proofHash={m.proof!.proof_hash as `0x${string}`}
-        tx={live}
-        onClose={() => setOpen(false)}
-        onRelease={() => {
-          void run(strings.release.review, async (ctx) => {
-            const agreementId = ctx.chain.preparedAgreementId;
-            if (agreementId === null) throw new Error(strings.hero.missing);
-            const receipt = await releaseMilestone(ctx.wallet, ctx.publicClient, ctx.chain, ctx.account, agreementId, 1n);
-            d.setReleaseP2(true);
-            setOpen(false);
-            return receipt;
-          }).catch(() => {});
-        }}
-      />
+      {m.proof && parties.provider ? (
+        <ReleaseDialog
+          open={open}
+          amount={BigInt(m.amount)}
+          providerAddress={parties.provider}
+          providerName={parties.roles.provider}
+          proofHash={m.proof.proof_hash as `0x${string}`}
+          tx={live}
+          onClose={() => setOpen(false)}
+          onRelease={() => {
+            void run(strings.release.review, async (ctx) => {
+              const agreementId = ctx.chain.preparedAgreementId;
+              if (agreementId === null) throw new Error(strings.hero.missing);
+              const receipt = await releaseMilestone(
+                ctx.wallet,
+                ctx.publicClient,
+                ctx.chain,
+                ctx.account,
+                agreementId,
+                1n,
+              );
+              d.setReleaseP2(true);
+              setOpen(false);
+              return receipt;
+            }).catch(() => {});
+          }}
+        />
+      ) : null}
     </ScreenFrame>
   );
 }

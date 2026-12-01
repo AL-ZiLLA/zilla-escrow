@@ -1,6 +1,5 @@
 import agreement from '@/data/escrow/sample-agreement.json';
 import states from '@/data/escrow/sample-states.json';
-import { run } from '@/lib/run';
 import { designTotals, type Milestone, type Phase, type Totals } from '@/lib/escrow/model';
 
 export const FIXTURE = agreement;
@@ -15,10 +14,10 @@ export function snapshotById(id: string) {
 
 export function partyAddresses() {
   return {
-    client: (agreement.agreement.client.address ?? run.roles.client) as `0x${string}`,
-    provider: (agreement.agreement.provider.address ?? run.roles.provider) as `0x${string}`,
-    agent: (agreement.agreement.agent.address ?? run.roles.agent) as `0x${string}`,
-    arbiter: (agreement.agreement.arbiter.address ?? run.roles.arbiter) as `0x${string}`,
+    client: agreement.agreement.client.address as `0x${string}` | null,
+    provider: agreement.agreement.provider.address as `0x${string}` | null,
+    agent: agreement.agreement.agent.address as `0x${string}` | null,
+    arbiter: agreement.agreement.arbiter.address as `0x${string}` | null,
     roles: {
       client: agreement.agreement.client.name,
       provider: agreement.agreement.provider.name,
@@ -52,12 +51,6 @@ export function fixturePhases(): Phase[] {
   })) as unknown as Phase[];
 }
 
-const proofP2 = {
-  proof_hash: run.hashes.proofP2,
-  proof_uri: 'ipfs://fixture/p2-proof-pack.json',
-  submitted_at: '2026-11-26T18:30:00Z',
-};
-
 export function buildLegacyMilestones(
   snapshotId: string,
   patch?: { releaseP2?: boolean; fundP3?: boolean },
@@ -87,8 +80,8 @@ export function buildLegacyMilestones(
       status,
       due: m.due,
       phase_ref: m.code,
-      proof: status === 'Submitted' && i === 1 ? proofP2 : undefined,
-    } as Milestone;
+      proof: undefined,
+    } as unknown as Milestone;
   });
 }
 

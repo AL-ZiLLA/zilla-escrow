@@ -11,7 +11,6 @@ import { ChangeOrderForm, type ChangeDraft } from '@/components/escrow/ChangeOrd
 import { ImpactPanel } from '@/components/escrow/ImpactPanel';
 import { MoneySummary } from '@/components/escrow/MoneySummary';
 import { StatusChip } from '@/components/escrow/StatusChip';
-import { HashValue } from '@/components/escrow/HashValue';
 import { ErrorState } from '@/components/escrow/ErrorState';
 import {
   PageTitle,
@@ -116,7 +115,7 @@ export function ChangesScreen({ demoMode }: { demoMode: boolean }) {
               <p className="esc-eyebrow">CO-2 · Proposed by provider · Based on v1</p>
               <h2>{co.reason}</h2>
               <p>{strings.global.preview}</p>
-              <HashValue value="0x0000000000000000000000000000000000000000000000000000000000000000" />
+              <p className="esc-meta">Scope hash appears after the change order is proposed on chain.</p>
               {status === 'Stale' ? <ErrorState code="StaleChangeOrder" /> : null}
               {status === 'Proposed' && act && role === 'client' ? (
                 <>
