@@ -17,7 +17,10 @@ const isLocal = run.network.chainId === 31337;
 
 const GUARDS: [string, string][] = [
   ['No admin', 'No owner, no pause, no upgrade. Funds move only by the rules below.'],
-  ['Silent arbiter timeout (v3)', 'If the arbiter has not ruled 30 days after a dispute opens, either party can settle. v3 contract includes this rule.'],
+  [
+    'Silent arbiter timeout (v3 prior version)',
+    'v3 used an even split if any proof hash existed at timeout (including junk posted during the dispute). Superseded by v4; see current dispute copy when v4 is deployed.',
+  ],
   ['Missed deadline', 'The client can take back a funded phase 7 days after its due date if no proof was posted.'],
 ];
 

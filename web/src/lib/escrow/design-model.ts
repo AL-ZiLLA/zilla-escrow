@@ -10,8 +10,7 @@ export type MilestoneStatus = 'Pending' | 'Funded' | 'Submitted' | 'Released' | 
 export type PartyAddresses = Record<'client'|'provider'|'agent'|'arbiter', Hex | null>;
 import { defaultChain, explorerTx } from '@/lib/chains/config';
 
-const chain = defaultChain();
-type ChainId = typeof chain.chainId;
+type ChainId = number;
 
 export type Receipt = { hash: Hex; chainId: ChainId; blockNumber: bigint; status: 'success' };
 export type TxState =
@@ -23,9 +22,17 @@ export type TxState =
   | { status: 'unknown'; hash?: Hex };
 export type Totals = { contractTotal: bigint; held: bigint; released: bigint; returned: bigint; stillToFund: bigint; noLongerPayable: bigint };
 export type MilestoneView = { index: number; title: string; status: MilestoneStatus; amount: bigint; funded: bigint; proofHash: Hex|null; dueAt: bigint; submittedAt: bigint|null; paid: bigint; returned: bigint };
-export const CHAIN_ID = chain.chainId;
-export const USDC = chain.usdc.address;
-export const ESCROW = chain.escrow.address;
+export function getChainId(): ChainId {
+  return defaultChain().chainId;
+}
+
+export function getUsdcAddress() {
+  return defaultChain().usdc.address;
+}
+
+export function getEscrowAddress() {
+  return defaultChain().escrow.address;
+}
 export const terminal = (m: MilestoneView) => ['Released','Refunded','Resolved'].includes(m.status);
 export function detectRoles(address: Hex|null, parties: PartyAddresses): Role[] {
   if (!address) return ['viewer'];
@@ -68,4 +75,4 @@ export function money(amount: bigint): string {
   return `${(amount/1000000n).toLocaleString('en-US')}.${((amount%1000000n)/10000n).toString().padStart(2,'0')} USDC`;
 }
 export const short = (value:string) => value.length>20 ? `${value.slice(0,8)}…${value.slice(-6)}` : value;
-export const txURL = (hash: Hex) => explorerTx(CHAIN_ID, hash);
+export const txURL = (hash: Hex) => explorerTx(getChainId(), hash);

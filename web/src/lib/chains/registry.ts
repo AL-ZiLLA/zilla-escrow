@@ -10,10 +10,15 @@ export function createChainRegistry(chains: readonly ChainConfig[]) {
     getChain(chainId: number): ChainConfig | undefined {
       return byId.get(chainId);
     },
+    /** First enabled chain (default selection when none is chosen). */
     defaultChain(): ChainConfig {
       const enabled = chains.filter((c) => c.enabled);
-      if (enabled.length !== 1) throw new Error('Expected exactly one enabled chain in shipped config');
+      if (enabled.length === 0) throw new Error('No enabled chain in registry');
       return enabled[0]!;
+    },
+    isEnabledChain(chainId: number): boolean {
+      const chain = byId.get(chainId);
+      return Boolean(chain?.enabled);
     },
     explorerTx(chainId: number, hash: string): string {
       const chain = byId.get(chainId);

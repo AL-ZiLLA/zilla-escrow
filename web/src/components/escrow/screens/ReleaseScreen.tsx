@@ -19,6 +19,8 @@ import {
   useScreenRole,
   ViewerNotice,
 } from './shared';
+import { releaseMilestone } from '@/lib/escrow/onchain';
+import { useEscrowAction } from '@/lib/escrow/useEscrowAction';
 import { useWallet } from '@/lib/escrow/WalletProvider';
 
 export function ReleaseScreen({ demoMode }: { demoMode: boolean }) {
@@ -29,7 +31,7 @@ export function ReleaseScreen({ demoMode }: { demoMode: boolean }) {
   const parties = partyAddresses();
   const m = d.milestones[1];
   const [open, setOpen] = useState(false);
-  const [txNote, setTxNote] = useState('');
+  const { run, txNote, live } = useEscrowAction();
   const act = canAct(Boolean(address), role === 'viewer' ? ['viewer'] : [role]);
 
   return (
@@ -79,12 +81,17 @@ export function ReleaseScreen({ demoMode }: { demoMode: boolean }) {
         providerAddress={parties.provider}
         providerName={parties.roles.provider}
         proofHash={m.proof!.proof_hash as `0x${string}`}
-        tx={{ status: 'idle' }}
+        tx={live}
         onClose={() => setOpen(false)}
         onRelease={() => {
-          d.setReleaseP2(true);
-          setOpen(false);
-          setTxNote(strings.tx.confirmed);
+          void run(strings.release.review, async (ctx) => {
+            const agreementId = ctx.chain.preparedAgreementId;
+            if (agreementId === null) throw new Error(strings.hero.missing);
+            const receipt = await releaseMilestone(ctx.wallet, ctx.publicClient, ctx.chain, ctx.account, agreementId, 1n);
+            d.setReleaseP2(true);
+            setOpen(false);
+            return receipt;
+          }).catch(() => {});
         }}
       />
     </ScreenFrame>

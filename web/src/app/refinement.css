@@ -455,7 +455,9 @@ h3 { font-size:14px; }
 
 /* M-fix: logo tile (light), activity stack mobile, release dialog mobile, hero toggle */
 html[data-theme='light'] .esc-brand-logo,
-html[data-theme='light'] .esc-brand img { background:#f3f0ee; border:1px solid var(--esc-line-strong); border-radius:4px; }
+html[data-theme='light'] .esc-brand img,
+html[data-theme='light'] .esc-brand-logo { background:#0a0a0a; border:1px solid var(--esc-line-strong); border-radius:4px; }
+.esc-header-sep { color:var(--esc-muted); }
 .esc-brand-logo { display:block; }
 .esc-network { display:flex; align-items:center; gap:10px; font-size:10px; color:var(--esc-dim); }
 .esc-network-name { font-family:var(--esc-font-mono); }

@@ -20,7 +20,8 @@ import {
   type WalletClient,
 } from 'viem';
 import { arbitrumSepolia } from 'viem/chains';
-import { defaultChain, chainRpcUrl } from '@/lib/chains/config';
+import { chainRpcUrl, enabledChains, getChain, isEnabledChain } from '@/lib/chains/config';
+import type { ChainConfig } from '@/lib/chains/types';
 import { detectRoles, type Role } from '@/lib/escrow/design-model';
 import { partyAddresses } from '@/lib/escrow/fixture-ui';
 
@@ -33,6 +34,9 @@ type EIP1193Provider = {
 type WalletContextValue = {
   address: Address | null;
   chainId: number | null;
+  appChain: ChainConfig;
+  selectedChainId: number | null;
+  setSelectedChainId: (id: number) => void;
   roles: Role[];
   connecting: boolean;
   usdcBalance: string | null;
@@ -43,18 +47,24 @@ type WalletContextValue = {
   refreshBalances: () => Promise<void>;
   walletClient: WalletClient | null;
   publicClient: ReturnType<typeof createPublicClient> | null;
+  writesAllowed: boolean;
 };
 
 const WalletContext = createContext<WalletContextValue | null>(null);
 
-const chainConfig = defaultChain();
-const CHAIN_ID = chainConfig.chainId;
-const viemChain = arbitrumSepolia;
-
 function getProvider(): EIP1193Provider | undefined {
   if (typeof window === 'undefined') return undefined;
-  const eth = (window as Window & { ethereum?: EIP1193Provider }).ethereum;
-  return eth;
+  return (window as Window & { ethereum?: EIP1193Provider }).ethereum;
+}
+
+function chainToViem(chain: ChainConfig) {
+  if (chain.chainId === arbitrumSepolia.id) return arbitrumSepolia;
+  return {
+    id: chain.chainId,
+    name: chain.name,
+    nativeCurrency: chain.nativeCurrency,
+    rpcUrls: { default: { http: [chain.publicRpcFallback] } },
+  };
 }
 
 export function WalletProvider({ children }: { children: ReactNode }) {
@@ -64,37 +74,46 @@ export function WalletProvider({ children }: { children: ReactNode }) {
   const [usdcBalance, setUsdcBalance] = useState<string | null>(null);
   const [ethBalance, setEthBalance] = useState<string | null>(null);
   const [walletClient, setWalletClient] = useState<WalletClient | null>(null);
+  const [selectedChainId, setSelectedChainId] = useState<number | null>(null);
 
-  const rpcUrl = chainRpcUrl(chainConfig);
+  const enabled = useMemo(() => enabledChains(), []);
+  const appChain = useMemo(() => {
+    const id = selectedChainId ?? enabled[0]?.chainId;
+    return (id ? getChain(id) : enabled[0]) ?? enabled[0]!;
+  }, [enabled, selectedChainId]);
+
+  const rpcUrl = chainRpcUrl(appChain);
+  const viemChain = useMemo(() => chainToViem(appChain), [appChain]);
   const publicClient = useMemo(
-    () =>
-      createPublicClient({
-        chain: viemChain,
-        transport: http(rpcUrl),
-      }),
-    [rpcUrl],
+    () => createPublicClient({ chain: viemChain, transport: http(rpcUrl) }),
+    [rpcUrl, viemChain],
   );
 
-  const parties = useMemo(() => {
-    const p = partyAddresses();
-    return {
-      client: p.client as Hex,
-      provider: p.provider as Hex,
-      agent: p.agent as Hex,
-      arbiter: p.arbiter as Hex,
-    };
-  }, []);
-
-  const roles = useMemo(() => detectRoles(address as Hex | null, parties), [address, parties]);
-
-  const syncWalletClient = useCallback((provider: EIP1193Provider) => {
-    setWalletClient(
-      createWalletClient({
-        chain: viemChain,
-        transport: custom(provider),
+  const parties = useMemo(() => partyAddresses(), []);
+  const roles = useMemo(
+    () =>
+      detectRoles(address as Hex | null, {
+        client: parties.client,
+        provider: parties.provider,
+        agent: parties.agent,
+        arbiter: parties.arbiter,
       }),
-    );
-  }, []);
+    [address, parties],
+  );
+
+  const writesAllowed = chainId !== null && isEnabledChain(chainId) && chainId === appChain.chainId;
+
+  const syncWalletClient = useCallback(
+    (provider: EIP1193Provider) => {
+      setWalletClient(
+        createWalletClient({
+          chain: viemChain,
+          transport: custom(provider),
+        }),
+      );
+    },
+    [viemChain],
+  );
 
   const refreshBalances = useCallback(async () => {
     if (!address || !publicClient) {
@@ -106,7 +125,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
       const [eth, usdcRaw] = await Promise.all([
         publicClient.getBalance({ address }),
         publicClient.readContract({
-          address: chainConfig.usdc.address,
+          address: appChain.usdc.address,
           abi: [
             {
               name: 'balanceOf',
@@ -121,12 +140,12 @@ export function WalletProvider({ children }: { children: ReactNode }) {
         }),
       ]);
       setEthBalance(formatUnits(eth, 18));
-      setUsdcBalance(formatUnits(usdcRaw as bigint, chainConfig.usdc.decimals));
+      setUsdcBalance(formatUnits(usdcRaw as bigint, appChain.usdc.decimals));
     } catch {
       setUsdcBalance(null);
       setEthBalance(null);
     }
-  }, [address, publicClient]);
+  }, [address, appChain, publicClient]);
 
   const readChainId = useCallback(async (provider: EIP1193Provider) => {
     const hex = (await provider.request({ method: 'eth_chainId' })) as string;
@@ -160,7 +179,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
   const switchToAppChain = useCallback(async () => {
     const provider = getProvider();
     if (!provider) throw new Error('No injected wallet');
-    const hexId = `0x${CHAIN_ID.toString(16)}`;
+    const hexId = `0x${appChain.chainId.toString(16)}`;
     try {
       await provider.request({
         method: 'wallet_switchEthereumChain',
@@ -174,10 +193,10 @@ export function WalletProvider({ children }: { children: ReactNode }) {
           params: [
             {
               chainId: hexId,
-              chainName: chainConfig.name,
+              chainName: appChain.name,
               rpcUrls: [rpcUrl],
-              nativeCurrency: chainConfig.nativeCurrency,
-              blockExplorerUrls: [chainConfig.explorer],
+              nativeCurrency: appChain.nativeCurrency,
+              blockExplorerUrls: [appChain.explorer],
             },
           ],
         });
@@ -186,7 +205,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
       }
     }
     await readChainId(provider);
-  }, [readChainId, rpcUrl]);
+  }, [appChain, readChainId, rpcUrl]);
 
   useEffect(() => {
     const provider = getProvider();
@@ -210,6 +229,9 @@ export function WalletProvider({ children }: { children: ReactNode }) {
   const value: WalletContextValue = {
     address,
     chainId,
+    appChain,
+    selectedChainId,
+    setSelectedChainId,
     roles,
     connecting,
     usdcBalance,
@@ -220,6 +242,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
     refreshBalances,
     walletClient,
     publicClient: publicClient as WalletContextValue['publicClient'],
+    writesAllowed,
   };
 
   return <WalletContext value={value}>{children}</WalletContext>;
@@ -229,15 +252,4 @@ export function useWallet() {
   const ctx = useContext(WalletContext);
   if (!ctx) throw new Error('WalletProvider is required');
   return ctx;
-}
-
-/** Stub for forthcoming contract writes. Returns a typed wallet client when connected. */
-export function useWalletWrite() {
-  const { walletClient, address, chainId, switchToAppChain } = useWallet();
-  return {
-    ready: Boolean(walletClient && address && chainId === CHAIN_ID),
-    walletClient,
-    address,
-    ensureChain: switchToAppChain,
-  };
 }

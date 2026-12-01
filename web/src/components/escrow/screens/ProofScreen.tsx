@@ -16,7 +16,10 @@ import {
   useScreenRole,
   ViewerNotice,
 } from './shared';
+import { submitProof } from '@/lib/escrow/onchain';
+import { useEscrowAction } from '@/lib/escrow/useEscrowAction';
 import { useWallet } from '@/lib/escrow/WalletProvider';
+import { TxLiveRegion } from './shared';
 
 export function ProofScreen({ demoMode, proofIndex = 1 }: { demoMode: boolean; proofIndex?: number }) {
   const role = useScreenRole(demoMode);
@@ -29,9 +32,11 @@ export function ProofScreen({ demoMode, proofIndex = 1 }: { demoMode: boolean; p
   const [links, setLinks] = useState('');
   const [posted, setPosted] = useState(false);
   const [selected, setSelected] = useState<string[]>(phases[proofIndex].deliverables.map((x) => x.id));
+  const { run, txNote } = useEscrowAction();
   const act = canAct(Boolean(address), role === 'viewer' ? ['viewer'] : [role]);
 
   const pack = { milestone: proofIndex, deliverables: selected, links: links.split('\n').filter(Boolean) };
+  const proofHash = hashDocument(pack) as `0x${string}`;
 
   return (
     <ScreenFrame screen="proof" demoMode={demoMode}>
@@ -41,6 +46,7 @@ export function ProofScreen({ demoMode, proofIndex = 1 }: { demoMode: boolean; p
         <br />
         The decision is yours.
       </PageTitle>
+      <TxLiveRegion message={txNote} />
       <MoneySummary totals={d.moneyTotals} />
       <div className="esc-two-col">
         <ProofPanel
@@ -69,7 +75,23 @@ export function ProofScreen({ demoMode, proofIndex = 1 }: { demoMode: boolean; p
               className="esc-panel esc-form"
               onSubmit={(e) => {
                 e.preventDefault();
-                setPosted(true);
+                void run(strings.proof.post, async (ctx) => {
+                  const agreementId = ctx.chain.preparedAgreementId;
+                  if (agreementId === null) throw new Error(strings.hero.missing);
+                  const uri = links.split('\n').filter(Boolean)[0] ?? '/proof/pack.json';
+                  const receipt = await submitProof(
+                    ctx.wallet,
+                    ctx.publicClient,
+                    ctx.chain,
+                    ctx.account,
+                    agreementId,
+                    BigInt(proofIndex),
+                    proofHash,
+                    uri,
+                  );
+                  setPosted(true);
+                  return receipt;
+                }).catch(() => {});
               }}
             >
               <p className="esc-eyebrow">Provider / agent workspace</p>
@@ -91,7 +113,7 @@ export function ProofScreen({ demoMode, proofIndex = 1 }: { demoMode: boolean; p
                 <textarea value={links} onChange={(e) => setLinks(e.target.value)} required />
               </label>
               <p className="esc-label">{strings.proof.hash}</p>
-              <code>{hashDocument(pack)}</code>
+              <code>{proofHash}</code>
               <p className="esc-meta">{strings.proof.storage}</p>
               <button type="submit" className="esc-button primary" disabled={!selected.length || posted}>
                 {strings.proof.post}

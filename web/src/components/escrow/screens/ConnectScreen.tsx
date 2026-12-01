@@ -3,24 +3,21 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { strings } from '@/lib/copy';
-import { defaultChain } from '@/lib/chains/config';
 import { partyAddresses } from '@/lib/escrow/fixture-ui';
-import { CHAIN_ID } from '@/lib/escrow/design-model';
+import { getChainId } from '@/lib/escrow/design-model';
 import { useWallet } from '@/lib/escrow/WalletProvider';
 import { ErrorState } from '@/components/escrow/ErrorState';
 import { HashValue } from '@/components/escrow/HashValue';
 import { StatusChip } from '@/components/escrow/StatusChip';
 import { PageTitle, ScreenFrame, TxLiveRegion, useScreenRole } from './shared';
 
-const chain = defaultChain();
-
 export function ConnectScreen({ demoMode }: { demoMode: boolean }) {
   const role = useScreenRole(demoMode);
-  const { address, connect, connecting, chainId, switchToAppChain } = useWallet();
+  const { address, connect, connecting, chainId, switchToAppChain, appChain: chain } = useWallet();
   const parties = partyAddresses();
   const [status, setStatus] = useState<string>('');
 
-  const wrongNetwork = address && chainId !== null && chainId !== CHAIN_ID;
+  const wrongNetwork = address && chainId !== null && chainId !== getChainId();
 
   const live =
     connecting || wrongNetwork
@@ -91,7 +88,7 @@ export function ConnectScreen({ demoMode }: { demoMode: boolean }) {
           <p className="esc-eyebrow">Before you sign</p>
           <h2>Free tokens. Clear steps.</h2>
           <p>
-            Chain ID <code>{CHAIN_ID}</code>. Test ETH pays network fees. Official test USDC funds milestones. Neither
+            Chain ID <code>{getChainId()}</code>. Test ETH pays network fees. Official test USDC funds milestones. Neither
             has real value here.
           </p>
           <p>{strings.faucet.help}</p>

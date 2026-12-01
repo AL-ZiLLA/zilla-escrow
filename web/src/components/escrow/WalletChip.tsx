@@ -1,10 +1,8 @@
 'use client';
 
-import { defaultChain } from '@/lib/chains/config';
 import { strings } from '@/lib/copy';
 import { short, type Role } from '@/lib/escrow/design-model';
-
-const chain = defaultChain();
+import { useWallet } from '@/lib/escrow/WalletProvider';
 
 export function WalletChip({
   address,
@@ -17,6 +15,7 @@ export function WalletChip({
   roles?: Role[];
   onConnect?: () => void;
 }) {
+  const { appChain: chain } = useWallet();
   if (!address) {
     return (
       <button type="button" className="esc-button" onClick={onConnect}>

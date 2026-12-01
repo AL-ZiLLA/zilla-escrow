@@ -30,3 +30,16 @@ export const errors: Record<string, string> = {
   InsufficientGas: 'You need test ETH to pay the network fee. Get test ETH and retry.',
   RPC: 'We could not reach Arbitrum Sepolia. Check the transaction receipt before retrying a payment.',
 };
+
+export function mapWriteError(err: unknown): string {
+  const message = err instanceof Error ? err.message : String(err);
+  if (/user rejected|user denied|ACTION_REJECTED|4001/i.test(message)) return errors.UserRejected;
+  if (/insufficient funds for gas|insufficient funds/i.test(message)) return errors.InsufficientGas;
+  if (/allowance|ERC20InsufficientAllowance/i.test(message)) return errors.ERC20InsufficientAllowance;
+  if (/balance|ERC20InsufficientBalance|InsufficientToken/i.test(message)) return errors.ERC20InsufficientBalance;
+  if (/fetch|network|timeout|ECONNREFUSED/i.test(message)) return errors.RPC;
+  for (const [key, copy] of Object.entries(errors)) {
+    if (message.includes(key)) return copy;
+  }
+  return message || 'Transaction failed. Refresh and try again.';
+}

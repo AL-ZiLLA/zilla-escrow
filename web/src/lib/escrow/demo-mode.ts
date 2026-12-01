@@ -1,4 +1,4 @@
-/** Server-only helper: pass the result into client screens as `demoMode`. */
-export function serverDemoMode() {
-  return process.env.NEXT_PUBLIC_DEMO_MODE === 'true';
+/** Server-only: internal demo /states library. Never expose via NEXT_PUBLIC_*. */
+export function serverDemoMode(): boolean {
+  return process.env.DEMO_MODE === 'true';
 }

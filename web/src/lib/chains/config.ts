@@ -41,6 +41,7 @@ const registry = createChainRegistry(CHAINS);
 export const enabledChains = () => registry.enabledChains();
 export const getChain = (chainId: number) => registry.getChain(chainId);
 export const defaultChain = () => registry.defaultChain();
+export const isEnabledChain = (chainId: number) => registry.isEnabledChain(chainId);
 export const explorerTx = (chainId: number, hash: string) => registry.explorerTx(chainId, hash);
 export const explorerAddress = (chainId: number, addr: string) => registry.explorerAddress(chainId, addr);
 export const chainRpcUrl = (chain: ChainConfig) => registry.chainRpcUrl(chain);

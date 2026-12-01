@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { keccak256, stringToBytes } from 'viem';
 import { strings } from '@/lib/copy';
 import { units, type Impact } from '@/lib/escrow/model';
 import { errors } from '@/lib/escrow/errors';
@@ -19,7 +20,10 @@ import {
   useScreenRole,
   ViewerNotice,
 } from './shared';
+import { approveChangeOrder, declineChangeOrder, proposeChangeOrder } from '@/lib/escrow/onchain';
+import { useEscrowAction } from '@/lib/escrow/useEscrowAction';
 import { useWallet } from '@/lib/escrow/WalletProvider';
+import { TxLiveRegion } from './shared';
 
 export function ChangesScreen({ demoMode }: { demoMode: boolean }) {
   const role = useScreenRole(demoMode);
@@ -37,6 +41,7 @@ export function ChangesScreen({ demoMode }: { demoMode: boolean }) {
   const [status, setStatus] = useState('Proposed');
   const [checked, setChecked] = useState(false);
   const [error, setError] = useState('');
+  const { run, txNote } = useEscrowAction();
   const act = canAct(Boolean(address), roles);
 
   const view: Impact = {
@@ -60,6 +65,20 @@ export function ChangesScreen({ demoMode }: { demoMode: boolean }) {
       if (value <= 0n) throw new Error(errors.NoOp);
       if (!draft.due || draft.due < '2026-12-15') throw new Error(errors.InvalidDate);
       setError('');
+      if (!act) return;
+      void run(strings.changes.propose, async (ctx) => {
+        const agreementId = ctx.chain.preparedAgreementId;
+        if (agreementId === null) throw new Error(strings.hero.missing);
+        const input = {
+          target: Number(draft.target),
+          costDelta: value,
+          newDueDate: BigInt(Math.floor(Date.parse(draft.due) / 1000)),
+          phaseRef: keccak256(stringToBytes(`CO-${draft.target}`)),
+          newScopeHash: '0x0000000000000000000000000000000000000000000000000000000000000000' as const,
+          reasonURI: draft.reason,
+        };
+        return proposeChangeOrder(ctx.wallet, ctx.publicClient, ctx.chain, ctx.account, agreementId, input);
+      }).catch((e) => setError((e as Error).message));
     } catch (e) {
       setError((e as Error).message);
     }
@@ -73,6 +92,7 @@ export function ChangesScreen({ demoMode }: { demoMode: boolean }) {
         <br />
         Then decide.
       </PageTitle>
+      <TxLiveRegion message={txNote} />
       <MoneySummary totals={d.moneyTotals} />
       <div className="esc-tabs" aria-label="Change view">
         <button type="button" aria-pressed={mode === 'approval'} onClick={() => setMode('approval')}>
@@ -106,8 +126,38 @@ export function ChangesScreen({ demoMode }: { demoMode: boolean }) {
                   </label>
                   <MotionButtons
                     checked={checked}
-                    onApprove={() => setStatus('Approved')}
-                    onDecline={() => setStatus('Declined')}
+                    onApprove={() => {
+                      void run(strings.changes.approve, async (ctx) => {
+                        const agreementId = ctx.chain.preparedAgreementId;
+                        if (agreementId === null) throw new Error(strings.hero.missing);
+                        const receipt = await approveChangeOrder(
+                          ctx.wallet,
+                          ctx.publicClient,
+                          ctx.chain,
+                          ctx.account,
+                          agreementId,
+                          1n,
+                        );
+                        setStatus('Approved');
+                        return receipt;
+                      }).catch(() => {});
+                    }}
+                    onDecline={() => {
+                      void run(strings.changes.decline, async (ctx) => {
+                        const agreementId = ctx.chain.preparedAgreementId;
+                        if (agreementId === null) throw new Error(strings.hero.missing);
+                        const receipt = await declineChangeOrder(
+                          ctx.wallet,
+                          ctx.publicClient,
+                          ctx.chain,
+                          ctx.account,
+                          agreementId,
+                          1n,
+                        );
+                        setStatus('Declined');
+                        return receipt;
+                      }).catch(() => {});
+                    }}
                   />
                 </>
               ) : null}

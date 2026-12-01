@@ -232,7 +232,7 @@
     "resolve": "Resolve dispute",
     "resolutionFinal": "This pays the allocation shown. Check both amounts before signing.",
     "resolved": "The arbiter allocated {toProvider} USDC to the provider and {toClient} USDC to the client.",
-    "timeout": "Timeout settlement copy: confirm against the post-fix contract before ship.",
+    "timeout": "If proof existed when the dispute opened, the timeout split is 50/50 (odd unit to the client). Otherwise the client receives 100% once the milestone is 7 days past due. Proof posted during a dispute does not change the split.",
     "timeoutDisabled": "Settlement unavailable",
     "refund": "Take back held funds",
     "refundConfirm": "Return {amount} USDC to the client?",

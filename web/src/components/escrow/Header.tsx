@@ -1,13 +1,11 @@
 import Link from 'next/link';
-import { defaultChain } from '@/lib/chains/config';
 import { strings } from '@/lib/copy';
+import { useWallet } from '@/lib/escrow/WalletProvider';
 import { TestnetBadge } from './TestnetBadge';
 import { WalletChip } from './WalletChip';
 import { NetworkSelector } from './NetworkSelector';
 import type { Role } from '@/lib/escrow/model';
 import { ThemeToggle } from './ThemeToggle';
-
-const chain = defaultChain();
 
 export function Header({
   address,
@@ -22,6 +20,7 @@ export function Header({
   onConnect?: () => void;
   section?: string;
 }) {
+  const { appChain } = useWallet();
   return (
     <header className="esc-header">
       <div className="esc-header-row">
@@ -34,8 +33,11 @@ export function Header({
           </span>
         </Link>
         <div className="esc-header-context">
-          <span className="esc-context-dot" /> {strings.global.workspace} <span>/</span>{' '}
-          <span className="esc-header-section">{section ?? chain.name}</span>
+          <span className="esc-context-dot" /> {strings.global.workspace}{' '}
+          <span className="esc-header-sep" aria-hidden="true">
+            /
+          </span>{' '}
+          <span className="esc-header-section">{section ?? appChain.name}</span>
         </div>
         <div className="esc-header-actions">
           <NetworkSelector />
