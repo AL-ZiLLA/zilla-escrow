@@ -1,6 +1,8 @@
 # Secrets never live in this repo. Testnet keys are kept outside the working tree.
 .env
 .env.*
+!.env.example
+!web/.env.example
 *.pem
 *.key
 keys/
