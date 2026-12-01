@@ -231,7 +231,7 @@ export function useWallet() {
   return ctx;
 }
 
-/** Stub for forthcoming contract writes — returns a typed wallet client when connected. */
+/** Stub for forthcoming contract writes. Returns a typed wallet client when connected. */
 export function useWalletWrite() {
   const { walletClient, address, chainId, switchToAppChain } = useWallet();
   return {

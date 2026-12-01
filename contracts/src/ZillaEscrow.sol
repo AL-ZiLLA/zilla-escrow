@@ -136,6 +136,8 @@ contract ZillaEscrow is ReentrancyGuard {
     mapping(IERC20 => uint256) public escrowed;
     /// @notice When each milestone's current dispute was opened (0 if never disputed).
     mapping(uint256 => mapping(uint256 => uint64)) public disputedAt;
+    /// @notice Whether a proof hash existed when `openDispute` was called (snapshot for timeout split).
+    mapping(uint256 => mapping(uint256 => bool)) public proofAtDispute;
     /// @notice Agent the provider proposed after acceptance, waiting for client consent.
     mapping(uint256 => address) public pendingAgent;
     mapping(uint256 => uint256) public pendingAgentIdentity;
@@ -493,6 +495,7 @@ contract ZillaEscrow is ReentrancyGuard {
         }
         m.status = MilestoneStatus.Disputed;
         disputedAt[agreementId][index] = uint64(block.timestamp);
+        proofAtDispute[agreementId][index] = m.proofHash != bytes32(0);
         emit DisputeOpened(agreementId, index, msg.sender);
     }
 
@@ -511,16 +514,11 @@ contract ZillaEscrow is ReentrancyGuard {
     }
 
     /// @notice Exit for a dispute the arbiter never rules on. After ARBITER_TIMEOUT either party
-    ///         may settle with the default split: if proof was posted, the held funds are split
-    ///         evenly (odd unit to the client); if no proof was ever posted, all of it returns to
-    ///         the client, but only once the milestone is also REFUND_GRACE past its due date, so
-    ///         an early dispute cannot claw back work that was not yet due. Emits
-    ///         `DisputeResolved` with `arbiter == address(0)`.
-    /// @dev    Known edge case, by design: the contract only checks that a proof hash exists,
-    ///         not that the work is good. With an absent arbiter, a provider can post junk proof
-    ///         during a dispute and turn a full no-proof refund into the 50/50 default. This
-    ///         mirrors the client's power to dispute and is no worse than junk proof posted
-    ///         before a dispute. Judging proof quality is the arbiter's job, so pick an active one.
+    ///         may settle with the default split: if a proof hash existed when the dispute
+    ///         opened (`proofAtDispute`), held funds split evenly (odd unit to the client); if no
+    ///         proof existed at open, all returns to the client once the milestone is REFUND_GRACE
+    ///         past its due date. Proof posted during an open dispute does not change the snapshot.
+    ///         Emits `DisputeResolved` with `arbiter == address(0)`.
     function resolveDisputeAfterTimeout(uint256 agreementId, uint256 index) external nonReentrant {
         Agreement storage a = _activeAgreement(agreementId);
         if (msg.sender != a.client && msg.sender != a.provider) revert NotAuthorized();
@@ -529,7 +527,7 @@ contract ZillaEscrow is ReentrancyGuard {
         if (block.timestamp < uint256(disputedAt[agreementId][index]) + ARBITER_TIMEOUT) {
             revert TooEarly();
         }
-        bool delivered = m.proofHash != bytes32(0);
+        bool delivered = proofAtDispute[agreementId][index];
         if (!delivered && block.timestamp <= uint256(m.dueDate) + REFUND_GRACE) revert TooEarly();
         uint128 toProvider = delivered ? m.funded / 2 : 0;
         _settleDispute(a, m, agreementId, index, toProvider, address(0));

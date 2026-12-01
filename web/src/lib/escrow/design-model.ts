@@ -8,20 +8,22 @@ export type Theme = 'dark' | 'light';
 export type Hex = `0x${string}`;
 export type MilestoneStatus = 'Pending' | 'Funded' | 'Submitted' | 'Released' | 'Refunded' | 'Disputed' | 'Resolved';
 export type PartyAddresses = Record<'client'|'provider'|'agent'|'arbiter', Hex | null>;
-export type Receipt = { hash: Hex; chainId: 421614; blockNumber: bigint; status: 'success' };
+import { defaultChain, explorerTx } from '@/lib/chains/config';
+
+const chain = defaultChain();
+type ChainId = typeof chain.chainId;
+
+export type Receipt = { hash: Hex; chainId: ChainId; blockNumber: bigint; status: 'success' };
 export type TxState =
   | { status: 'idle' }
   | { status: 'waiting' }
-  | { status: 'pending'; hash: Hex; account: Hex; chainId: 421614 }
+  | { status: 'pending'; hash: Hex; account: Hex; chainId: ChainId }
   | { status: 'confirmed'; receipt: Receipt }
   | { status: 'failed'; message: string; hash?: Hex }
   | { status: 'unknown'; hash?: Hex };
 export type Totals = { contractTotal: bigint; held: bigint; released: bigint; returned: bigint; stillToFund: bigint; noLongerPayable: bigint };
 export type MilestoneView = { index: number; title: string; status: MilestoneStatus; amount: bigint; funded: bigint; proofHash: Hex|null; dueAt: bigint; submittedAt: bigint|null; paid: bigint; returned: bigint };
-import { defaultChain, explorerTx } from '@/lib/chains/config';
-
-const chain = defaultChain();
-export const CHAIN_ID = chain.chainId as typeof chain.chainId;
+export const CHAIN_ID = chain.chainId;
 export const USDC = chain.usdc.address;
 export const ESCROW = chain.escrow.address;
 export const terminal = (m: MilestoneView) => ['Released','Refunded','Resolved'].includes(m.status);
