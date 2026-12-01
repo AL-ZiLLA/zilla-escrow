@@ -76,3 +76,24 @@
   --esc-control-bg: #eeece6;
   --esc-accent-wash: #c8102e07;
 }
+
+/* December extension. Original color values retained. */
+:root {
+  color-scheme: dark;
+  --esc-sidebar: 208px;
+  --esc-header: 76px;
+  --esc-body-size: 16px;
+  --esc-label-size: 12px;
+  --esc-page-title: 48px;
+  --esc-hero-title: 88px;
+  --esc-focus-width: 2px;
+  --esc-focus-offset: 4px;
+  --esc-control-border: var(--esc-control-line);
+  --esc-status-border: currentColor;
+  --esc-link: var(--esc-text);
+  --esc-hero-duration: 8s;
+}
+:root[data-theme='light'] { color-scheme: light; }
+@media (max-width: 767px) {
+  :root { --esc-page-title: 36px; --esc-hero-title: 56px; --esc-header: 120px; }
+}

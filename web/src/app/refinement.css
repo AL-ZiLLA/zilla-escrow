@@ -452,3 +452,20 @@ h3 { font-size:14px; }
 .esc-unlock .esc-main { max-width:560px; padding-bottom:64px; }
 .esc-unlock-panel { max-width:480px; }
 .esc-unlock-panel .esc-button { width:100%; }
+
+/* M-fix: logo tile (light), activity stack mobile, release dialog mobile, hero toggle */
+html[data-theme='light'] .esc-brand-logo,
+html[data-theme='light'] .esc-brand img { background:#f3f0ee; border:1px solid var(--esc-line-strong); border-radius:4px; }
+.esc-brand-logo { display:block; }
+.esc-network { display:flex; align-items:center; gap:10px; font-size:10px; color:var(--esc-dim); }
+.esc-network-name { font-family:var(--esc-font-mono); }
+@media (max-width:767px) {
+  .esc-audit { display:flex; flex-direction:column; gap:0; }
+  .esc-audit-row { flex-direction:column; align-items:flex-start; gap:12px; }
+  .esc-screen-activity .esc-section-head { flex-direction:column; align-items:flex-start; gap:16px; }
+  .ze-dialog { margin:auto; width:min(100vw - 24px,560px); padding:20px 16px; }
+  .ze-dialog h2 { font-size:24px; }
+  .esc-screen-release .esc-panel.esc-release { padding-bottom:120px; }
+}
+.esc-hero-toggle { margin-top:12px; font-size:11px; }
+.esc-hero .ze-hero-art { margin:0 auto; }

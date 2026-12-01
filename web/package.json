@@ -11,7 +11,8 @@
     "demo:run": "tsx scripts/run-demo.ts",
     "demo:docs": "tsx scripts/write-docs.ts",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test tests/*.test.ts"
+    "test": "tsx --test tests/*.test.ts",
+    "check:network": "node scripts/check-forbidden-network.mjs"
   },
   "dependencies": {
     "next": "16.4.3",

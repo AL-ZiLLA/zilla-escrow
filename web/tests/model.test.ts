@@ -2,8 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {sample, money, units, impact, canClaim, canRefund, canRelease, canAnswer, canDispute, type Role} from '../src/lib/escrow/model';
 test('formats base units exactly without floating point or dollar signs',()=>{
-  assert.equal(money(3500000000),'3,500.00 mUSDC');
-  assert.equal(money(12345678901234567890000n),'12,345,678,901,234,567.89 mUSDC');
+  assert.equal(money(3500000000),'3,500.00 USDC');
+  assert.equal(money(12345678901234567890000n),'12,345,678,901,234,567.89 USDC');
   assert.equal(units('3500.00'),3500000000n);
   assert.throws(()=>units('1.1234567'));assert.throws(()=>units('-1'));
 });

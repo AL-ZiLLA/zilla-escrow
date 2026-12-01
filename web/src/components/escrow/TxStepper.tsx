@@ -1,7 +1,48 @@
-import type { TxStep } from '@/lib/escrow/model';
-import { HashValue } from './HashValue';
-import {Icon} from './Icon';
-export function TxStepper({ steps, onStep, disabled = false, simulated = false }: { steps: TxStep[]; onStep?: (index: number) => void; disabled?: boolean; simulated?: boolean }) {
-  const active=steps.findIndex(step=>step.status!=='Confirmed');
-  return <section aria-label="Transaction progress"><ol className="esc-stepper">{steps.map((step, i) => <li key={step.id} className={`${i===active?'is-current':''} ${step.status==='Confirmed'?'is-complete':''}`} aria-current={i===active?'step':undefined}><span className={`esc-step-num ${step.status === 'Confirmed' ? 'green' : ''}`}>{step.status === 'Confirmed' ? <Icon name="check" size={16}/> : `0${i+1}`}</span><div><div className="esc-step-title"><h3>{step.label}</h3><span className="esc-step-state">{step.status==='Confirmed'?'Complete':i===active?'Current step':'Up next'}</span></div><p role="status" aria-live="polite">{step.status === 'Pending' ? 'Waiting for Arbitrum Sepolia' : step.status}{simulated && step.status !== 'Ready' && ' · UI preview'}</p>{step.status==='Ready'&&<p className="esc-step-explanation">{i===0?'Permission for this amount only. No payment is sent yet.':'The approved amount moves into escrow, ready for delivery.'}</p>}{step.txHash && <HashValue value={step.txHash} kind="tx"/>}{onStep && step.status !== 'Confirmed' && <button className={`esc-button ${i===active?'primary':''}`} disabled={disabled || (i > 0 && steps[i - 1].status !== 'Confirmed')} onClick={() => onStep(i)}>{step.status === 'Ready' || step.status === 'Failed' ? i===0?'Allow mUSDC · preview':'Fund milestone · preview' : step.status === 'Waiting for wallet' ? 'Preview pending' : 'Preview confirmation'}<Icon name="arrow" size={14}/></button>}</div></li>)}</ol>{simulated&&<p className="esc-transaction-footnote">UI preview. These controls simulate wallet steps. No transaction is sent.</p>}</section>;
+import {CHAIN_ID, txURL, type Hex, type Receipt, type TxState} from '../../lib/escrow/design-model';
+import type { TxStatus } from '../../lib/escrow/model';
+
+export type TxStep = {id:string; label:string; tx:TxState};
+
+export function fromLegacyDemoSteps(
+  steps: readonly { id: string; label: string; status: TxStatus; txHash?: string }[],
+): TxStep[] {
+  return steps.map((step) => ({
+    id: step.id,
+    label: step.label,
+    tx: legacyStatusToTx(step.status, step.txHash),
+  }));
+}
+
+function legacyStatusToTx(status: TxStatus, txHash?: string): TxState {
+  const hash = (txHash ?? `0x${'0'.repeat(64)}`) as Hex;
+  const account = `0x${'0'.repeat(40)}` as Hex;
+  switch (status) {
+    case 'Waiting for wallet':
+      return { status: 'waiting' };
+    case 'Pending':
+      return { status: 'pending', hash, account, chainId: CHAIN_ID as Receipt['chainId'] };
+    case 'Confirmed':
+      return {
+        status: 'confirmed',
+        receipt: { hash, chainId: CHAIN_ID as Receipt['chainId'], blockNumber: 1n, status: 'success' },
+      };
+    case 'Failed':
+      return { status: 'failed', message: 'Transaction failed in this preview.', hash };
+    default:
+      return { status: 'idle' };
+  }
+}
+
+export function TxStepper({steps}: {steps:readonly TxStep[]}) {
+  const label = (s:TxState):string => ({idle:'Ready',waiting:'Waiting for wallet',pending:'Waiting for Arbitrum Sepolia',confirmed:'Confirmed on Arbitrum Sepolia',failed:'Failed',unknown:'Status unknown'})[s.status];
+  return <ol className="ze-steps">{steps.map((step,i)=>{
+    const tx=step.tx;const hash=tx.status==='confirmed'?tx.receipt.hash:'hash' in tx?tx.hash:null;
+    return <li key={step.id}><span aria-hidden="true">{i+1}</span><div><h3>{step.label}</h3>
+      <p role="status" aria-live="polite" aria-atomic="true">{label(tx)}</p>
+      {tx.status==='failed' && <p>{tx.message}</p>}
+      {tx.status==='unknown' && <p>Check the transaction status before trying again.</p>}
+      {hash && <a href={txURL(hash)} target="_blank" rel="noreferrer">View transaction on Arbiscan</a>}
+      {tx.status==='confirmed' && <p>Block {tx.receipt.blockNumber.toString()}</p>}
+    </div></li>;
+  })}</ol>;
 }
