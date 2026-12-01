@@ -1,7 +1,7 @@
 # PR #6 — Parts B + C1 + E (r2, Knox M1–M8)
 
 **Branch:** `spec/circle-wallets-gas-erc8004`  
-**Head commit:** `36e5006` (full: `36e5006…` on branch `spec/circle-wallets-gas-erc8004`).
+**Head commit:** `94ccb1a` (full: `94ccb1ad4f66ac389650296601fc870ed87dc502` on branch `spec/circle-wallets-gas-erc8004`).
 
 ## Not live until operator steps
 
@@ -30,7 +30,7 @@
 - **M7** — Screenshots with `NEXT_PUBLIC_TRUST_CHIPS_FIXTURE=1` (labeled banner, not live) in `docs/screenshots/pr3-bce-chips/`; header `.esc-network` wrap fixes 390px overflow (0px on capture).
 - **M8** — This file is the PR body for Al to paste; gh create/update is not available from the agent account.
 
-## §4 checklist evidence (commit `36e5006`)
+## §4 checklist evidence (commit `94ccb1a`)
 
 ```
 $ cd web && pnpm test
