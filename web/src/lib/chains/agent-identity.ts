@@ -26,27 +26,47 @@ export function agentIdentityIdFromConfig(chain: ChainConfig): bigint | null {
   return binding.identityId;
 }
 
-type AgentSetReader = Pick<PublicClient, 'getContractEvents'>;
+const ZERO_ADDRESS = '0x0000000000000000000000000000000000000000';
 
+/** RPC error returned by Arc Testnet when eth_getLogs spans more than ~10,000 blocks. */
+export const ARC_LOG_RANGE_TOO_LARGE = -32012;
+export const ARC_LOG_RANGE_MAX = 10_000n;
+
+type AgentSetReader = Pick<PublicClient, 'readContract'> &
+  Partial<Pick<PublicClient, 'getContractEvents' | 'getBlockNumber'>>;
+
+/**
+ * Resolve the agreement's agent without a deploy-block-to-latest log query.
+ * Arc Testnet rejects eth_getLogs spans larger than ~10,000 blocks (-32012).
+ * Preferred path: getAgreement(agreementId).agent, plus erc8004AgentId from config.
+ */
 export async function fetchAgentSetFromChain(
   publicClient: AgentSetReader,
   chain: ChainConfig,
   agreementId: bigint,
 ): Promise<AgentSetBinding | null> {
-  if (!chain.escrow.address || chain.escrow.deployBlock === undefined) return null;
-  const logs = await publicClient.getContractEvents({
+  if (!chain.escrow.address) return null;
+  const agreement = (await publicClient.readContract({
     address: chain.escrow.address,
     abi: escrowAbi,
-    eventName: 'AgentSet',
-    args: { agreementId },
-    fromBlock: chain.escrow.deployBlock,
-    toBlock: 'latest',
-  });
-  if (!logs.length) return null;
-  const latest = logs[logs.length - 1]!;
-  const agent = latest.args.agent as Address;
-  const identityId = latest.args.agentIdentityId ?? 0n;
+    functionName: 'getAgreement',
+    args: [agreementId],
+  })) as { agent?: Address };
+  const agent = agreement?.agent;
+  if (!agent || agent.toLowerCase() === ZERO_ADDRESS) return null;
+  const identityId =
+    chain.agentProfile?.kind === 'circle-wallet' &&
+    chain.agentProfile.erc8004AgentId &&
+    chain.agentProfile.erc8004AgentId > 0n
+      ? chain.agentProfile.erc8004AgentId
+      : 0n;
   return { agent, identityId };
+}
+
+/** True when a getLogs/getContractEvents window is wider than Arc Testnet allows. */
+export function logRangeExceedsArcLimit(fromBlock: bigint, toBlock: bigint): boolean {
+  if (toBlock < fromBlock) return false;
+  return toBlock - fromBlock + 1n > ARC_LOG_RANGE_MAX;
 }
 
 /** @deprecated use {@link fetchAgentSetFromChain} */

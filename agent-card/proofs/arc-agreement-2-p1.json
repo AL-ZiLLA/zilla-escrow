@@ -1,0 +1,18 @@
+{
+  "kind": "zilla-escrow/proof-pack",
+  "version": 1,
+  "demo": true,
+  "note": "Fictional demo proof pack for Arc Testnet agreement 2, milestone 0 (P1). No real client or deliverable.",
+  "chainId": 5042002,
+  "escrow": "0x2d1C0fd2fB406369439702aCbac497FA7C894aD3",
+  "agreementId": 2,
+  "milestoneIndex": 0,
+  "phaseRef": "P1",
+  "scopeURI": "zilla-escrow://demo/v4/arc/scope-v2",
+  "agent": "0xE74AAA72a56eb4B10e059579313D7a999Ac0f150",
+  "erc8004AgentId": 898346,
+  "deliverables": [
+    { "name": "Demo deliverable: milestone P1 summary", "status": "delivered" }
+  ],
+  "uri": "https://raw.githubusercontent.com/AL-ZiLLA/zilla-escrow/main/agent-card/proofs/arc-agreement-2-p1.json"
+}

@@ -36,7 +36,9 @@ export const CHAINS: readonly ChainConfig[] = [
       usdc: 'https://faucet.circle.com/',
       eth: null,
     },
-    preparedAgreementId: 1n,
+    // Agreement 2: created by the operator run 2026-12-01 with the Circle SCA as agent and
+    // ERC-8004 id 898346 bound before acceptance (create tx 0x9c4d4f83…9324).
+    preparedAgreementId: 2n,
     timeoutEnabled: true,
     enabled: true,
     // Identity registries on Arc Testnet — https://docs.arc.io/arc/references/contract-addresses.md
@@ -45,7 +47,14 @@ export const CHAINS: readonly ChainConfig[] = [
       reputation: '0x8004B663056A597Dffe9eCcC1965A193B7388713',
       validation: '0x8004Cb1BF31DAf7788923b405b754f57acEB4272',
     },
-    // agentProfile: set in a follow-up operator config PR after wallet + identity registration.
+    // Circle developer-controlled SCA wallet (ARC-TESTNET), created by the operator run 2026-12-01.
+    // ERC-8004 identity 898346 registered from this wallet: tx 0x8dd2d9f3…f16d.
+    // gasStationVerified stays unset until the sponsored tx is confirmed in the Circle Console.
+    agentProfile: {
+      address: '0xE74AAA72a56eb4B10e059579313D7a999Ac0f150',
+      kind: 'circle-wallet',
+      erc8004AgentId: 898346n,
+    },
   },
   {
     chainId: 421614,

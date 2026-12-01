@@ -15,7 +15,8 @@ import {
 } from '@/lib/chains/trust-screenshot-fixture';
 
 /**
- * Agent + on-chain identity id from latest AgentSet and optional operator config.
+ * Agent from getAgreement(preparedAgreementId) plus optional config erc8004AgentId.
+ * Does not query AgentSet logs from deploy block to latest (Arc RPC rejects spans >~10k blocks).
  * Screenshot builds may override via NEXT_PUBLIC_TRUST_CHIPS_FIXTURE=1 only.
  */
 export function useAgentSetBinding(): { agent: Address | null; identityId: bigint | null } {
