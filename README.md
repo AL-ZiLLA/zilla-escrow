@@ -54,7 +54,7 @@ Roles, the contract, official test USDC, the two-chain config, and the proof flo
 
 | Path | What it is |
 | --- | --- |
-| `contracts/` | Foundry project: `ZillaEscrow.sol` (v4), unit, fuzz, invariant and reentrancy tests, and deploy / prepare scripts. A mock stablecoin exists for local tests only and is not used as USDC. |
+| `contracts/` | Foundry project: `ZillaEscrow.sol` (v4), companion in-contract demo caps for a fictional evidence recipient (operator deploy pending — not escrow release), unit, fuzz, invariant and reentrancy tests, and deploy / prepare scripts. A mock stablecoin exists for local tests only and is not used as USDC. |
 | `web/` | Password-gated Next.js testnet demo: create from scope, fund, proof, one-click release, change order, audit trail, on Arc Testnet or Arbitrum Sepolia. |
 | `design-handoff/` | Brief, synthetic sample data, contract model and official brand assets. Start with `design-handoff/README.md`. |
 | `docs/` | Architecture, Arc notes, scorecard and screenshots. |
