@@ -26,7 +26,13 @@ export const SECRET_LINE_RULES = [
   },
   {
     name: 'non-empty CIRCLE_ENTITY_SECRET assignment',
-    test: (line) => /^CIRCLE_ENTITY_SECRET=[^\s#].+/.test(line.trim()),
+    test: (line) => {
+      const trimmed = line.trim();
+      if (/^(?:export\s+)?CIRCLE_ENTITY_SECRET\s*=\s*$/i.test(trimmed)) return false;
+      return /(?:^|\s)(?:export\s+)?CIRCLE_ENTITY_SECRET\s*=\s*(?:['"]([0-9a-fA-F]+)['"]|([0-9a-fA-F]{16,})\b)/i.test(
+        line,
+      );
+    },
   },
 ];
 

@@ -28,7 +28,7 @@ test('tracked files have no secret shapes (line-anchored)', () => {
 });
 
 test('a real-shaped secret on a line is detected', () => {
-  const fake = `CIRCLE_ENTITY_SECRET=deadbeefdeadbeefdeadbeefdeadbeef\n`;
+  const fake = `CIRCLE_ENTITY_SECRET=${'deadbeef'.repeat(4)}dead\n`;
   const hit = scanFileForSecretShapes('fake.env', fake);
   assert.ok(hit?.includes('CIRCLE_ENTITY_SECRET'));
 });
@@ -42,6 +42,16 @@ test('DEPLOYER_PK hex assignment is detected', () => {
 test('empty CIRCLE_ENTITY_SECRET= in .env.example is allowed', () => {
   const hit = scanFileForSecretShapes('web/.env.example', 'CIRCLE_ENTITY_SECRET=\n');
   assert.equal(hit, null);
+});
+
+test('export CIRCLE_ENTITY_SECRET hex assignment is detected', () => {
+  const secret = `${'deadbeef'.repeat(4)}dead`;
+  assert.ok(scanFileForSecretShapes('x.env', `export CIRCLE_ENTITY_SECRET=${secret}\n`));
+});
+
+test('quoted CIRCLE_ENTITY_SECRET assignment is detected', () => {
+  const secret = 'cafebabe'.padEnd(32, '0');
+  assert.ok(scanFileForSecretShapes('x.env', `CIRCLE_ENTITY_SECRET = '${secret}'\n`));
 });
 
 test('allowlisted test placeholders do not false-positive', () => {

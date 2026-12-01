@@ -20,8 +20,8 @@ import { submitProof } from '@/lib/escrow/onchain';
 import { useEscrowAction } from '@/lib/escrow/useEscrowAction';
 import { useWallet } from '@/lib/escrow/WalletProvider';
 import { TxLiveRegion } from './shared';
-import { useAgentIdentityId } from '@/lib/escrow/useAgentIdentityId';
-import { useFixtureAgentAddress } from '@/lib/escrow/useFixtureAgentAddress';
+import { useAgentSetBinding } from '@/lib/escrow/useAgentSetBinding';
+import { AgentTrustChips } from '@/components/escrow/AgentTrustChips';
 
 export function ProofScreen({ demoMode, proofIndex = 1 }: { demoMode: boolean; proofIndex?: number }) {
   const role = useScreenRole(demoMode);
@@ -36,8 +36,7 @@ export function ProofScreen({ demoMode, proofIndex = 1 }: { demoMode: boolean; p
   const [selected, setSelected] = useState<string[]>(phases[proofIndex].deliverables.map((x) => x.id));
   const { run, txNote } = useEscrowAction();
   const act = canAct(Boolean(address), role === 'viewer' ? ['viewer'] : [role]);
-  const agentAddress = useFixtureAgentAddress();
-  const agentIdentityId = useAgentIdentityId();
+  const { agent: agentAddress, identityId: agentIdentityId } = useAgentSetBinding();
 
   const pack = { milestone: proofIndex, deliverables: selected, links: links.split('\n').filter(Boolean) };
   const proofHash = hashDocument(pack) as `0x${string}`;
@@ -52,12 +51,12 @@ export function ProofScreen({ demoMode, proofIndex = 1 }: { demoMode: boolean; p
       </PageTitle>
       <TxLiveRegion message={txNote} />
       <MoneySummary totals={d.moneyTotals} />
+      <AgentTrustChips agentAddress={agentAddress} agentIdentityId={agentIdentityId} />
       <div className="esc-two-col">
         <ProofPanel
           milestone={m}
           phase={phases[proofIndex]}
           agent={agentAddress ?? parties.agent}
-          agentIdentityId={agentIdentityId}
           verified={verified}
           onVerify={() => setVerified(false)}
         />

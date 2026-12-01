@@ -1,26 +1,38 @@
 import type { Address, PublicClient } from 'viem';
 import { escrowAbi } from '@/lib/abi';
 import type { ChainConfig } from './types';
-import { resolveTrustScreenshotFixture } from './trust-screenshot-fixture';
+
+export type AgentSetBinding = {
+  agent: Address;
+  identityId: bigint;
+};
 
 /**
- * Config-first on-chain agent identity id; AgentSet events merged in {@link useAgentIdentityId}.
+ * Operator config overrides (follow-up PR). Screenshot fixture is applied in {@link mergeAgentBindingWithFixture}, not here.
  */
+export function agentBindingFromConfig(chain: ChainConfig): AgentSetBinding | null {
+  const profile = chain.agentProfile;
+  if (!profile || profile.kind !== 'circle-wallet') return null;
+  return {
+    agent: profile.address,
+    identityId: profile.erc8004AgentId ?? 0n,
+  };
+}
+
+/** @deprecated name kept for tests — use {@link agentBindingFromConfig}. */
 export function agentIdentityIdFromConfig(chain: ChainConfig): bigint | null {
-  const fromProfile = chain.agentProfile?.erc8004AgentId;
-  if (fromProfile && fromProfile > 0n) return fromProfile;
-  const fixture = resolveTrustScreenshotFixture();
-  if (fixture?.erc8004AgentId && fixture.erc8004AgentId > 0n) return fixture.erc8004AgentId;
-  return null;
+  const binding = agentBindingFromConfig(chain);
+  if (!binding?.identityId || binding.identityId === 0n) return null;
+  return binding.identityId;
 }
 
 type AgentSetReader = Pick<PublicClient, 'getContractEvents'>;
 
-export async function fetchAgentIdentityIdFromChain(
+export async function fetchAgentSetFromChain(
   publicClient: AgentSetReader,
   chain: ChainConfig,
   agreementId: bigint,
-): Promise<bigint | null> {
+): Promise<AgentSetBinding | null> {
   if (!chain.escrow.address || chain.escrow.deployBlock === undefined) return null;
   const logs = await publicClient.getContractEvents({
     address: chain.escrow.address,
@@ -32,15 +44,38 @@ export async function fetchAgentIdentityIdFromChain(
   });
   if (!logs.length) return null;
   const latest = logs[logs.length - 1]!;
-  const id = latest.args.agentIdentityId;
-  if (id === undefined || id === 0n) return null;
-  return id;
+  const agent = latest.args.agent as Address;
+  const identityId = latest.args.agentIdentityId ?? 0n;
+  return { agent, identityId };
+}
+
+/** @deprecated use {@link fetchAgentSetFromChain} */
+export async function fetchAgentIdentityIdFromChain(
+  publicClient: AgentSetReader,
+  chain: ChainConfig,
+  agreementId: bigint,
+): Promise<bigint | null> {
+  const binding = await fetchAgentSetFromChain(publicClient, chain, agreementId);
+  if (!binding?.identityId || binding.identityId === 0n) return null;
+  return binding.identityId;
 }
 
 export function mergeAgentIdentityId(configId: bigint | null, chainId: bigint | null): bigint | null {
   if (configId && configId > 0n) return configId;
   if (chainId && chainId > 0n) return chainId;
   return null;
+}
+
+export function mergeAgentBinding(
+  configBinding: AgentSetBinding | null,
+  chainBinding: AgentSetBinding | null,
+): { agent: Address | null; identityId: bigint | null } {
+  const agent = configBinding?.agent ?? chainBinding?.agent ?? null;
+  const identityId = mergeAgentIdentityId(
+    configBinding?.identityId && configBinding.identityId > 0n ? configBinding.identityId : null,
+    chainBinding?.identityId && chainBinding.identityId > 0n ? chainBinding.identityId : null,
+  );
+  return { agent, identityId };
 }
 
 export function resolveErc8004ChipAfterOwnerRead(input: {

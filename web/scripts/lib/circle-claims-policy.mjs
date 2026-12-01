@@ -23,10 +23,12 @@ export const GATED_LABEL_ALLOWLIST = [
   'src/lib/chains/agent-trust.ts',
   'src/lib/chains/agent-identity.ts',
   'src/lib/chains/trust-screenshot-fixture.ts',
+  'src/lib/escrow/useAgentSetBinding.ts',
   'src/lib/erc8004/',
   'tests/agent-chips.test.ts',
   'tests/agent-scripts.test.ts',
   'tests/circle-claims-policy.test.ts',
+  'tests/agent-identity-binding.test.ts',
   'scripts/agent/',
   'scripts/lib/circle-claims-policy.mjs',
   'scripts/check-forbidden-network.mjs',
@@ -39,11 +41,12 @@ export function parseChainConfigFlags(configText) {
   return { hasAgentProfile, hasGasStationVerified };
 }
 
-/** ADR-ZE-4 prose may name Arc mainnet chain id 5042 as a forbidden target (not a shipped chain). */
+/** ADR-ZE-4 prose may name Arc mainnet (5042) only in explicit negation (forbidden target). */
 export function lineAllowsArcMainnet5042(rel, line) {
   const norm = rel.replaceAll('\\', '/');
   if (!norm.endsWith('.md')) return false;
-  return /Arc mainnet \(5042\)/i.test(line) || /including Arc mainnet \(5042\)/i.test(line);
+  if (!/(?:\bno\b|\bnot\b|\bnever\b|\bexcluding\b)/i.test(line)) return false;
+  return /Arc mainnet \(5042\)/i.test(line);
 }
 
 export function alwaysForbiddenViolationForLine(rel, line) {

@@ -68,3 +68,9 @@ test('README Arc mainnet (5042) disclaimer is allowed', () => {
   assert.equal(alwaysForbiddenViolationForLine('README.md', line), null);
   assert.equal(violationForLine(line, 'README.md', flags), null);
 });
+
+test('README positive Arc mainnet (5042) claim is forbidden', () => {
+  const line = 'Arc mainnet (5042) is supported.';
+  assert.equal(lineAllowsArcMainnet5042('README.md', line), false);
+  assert.equal(alwaysForbiddenViolationForLine('README.md', line), 'Arc mainnet chain id 5042');
+});
