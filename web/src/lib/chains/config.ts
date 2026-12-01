@@ -22,7 +22,7 @@ export const CHAINS: readonly ChainConfig[] = [
     explorer: 'https://sepolia.arbiscan.io',
     nativeCurrency: { name: 'Ether', symbol: 'ETH', decimals: 18 },
     usdc: { address: OFFICIAL_USDC, decimals: 6, symbol: 'USDC' },
-    escrow: { address: V3_ESCROW, version: 'v3' },
+    escrow: { address: V3_ESCROW, version: 'v3', deployBlock: 323738269n },
     priorVersions: [
       { escrow: V3_ESCROW, token: MOCK_TOKEN, label: 'v3 · mock token · Oct 28, 2026' },
     ],

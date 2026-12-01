@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { strings } from '@/lib/copy';
 import { useFixtureDemo } from '@/lib/escrow/DemoProvider';
 import { formatLogRow, type ActivityRow } from '@/lib/escrow/activity';
+import { mapWriteError } from '@/lib/escrow/errors';
 import { readEscrowLogs } from '@/lib/escrow/onchain';
 import { useWallet } from '@/lib/escrow/WalletProvider';
 import { HashValue } from '@/components/escrow/HashValue';
@@ -19,22 +20,29 @@ export function ActivityScreen({ demoMode }: { demoMode: boolean }) {
   const [loading, setLoading] = useState(false);
   const [loadError, setLoadError] = useState('');
 
+  const agreementReady = appChain.preparedAgreementId !== null;
+  const fromBlock = appChain.escrow.deployBlock ?? 0n;
+
+  const canFetch = Boolean(publicClient && appChain.escrow.address && agreementReady);
+
   useEffect(() => {
-    if (!publicClient || !appChain.escrow.address) return;
+    if (!canFetch) return;
     let cancelled = false;
     // eslint-disable-next-line react-hooks/set-state-in-effect -- fetch lifecycle
     setLoading(true);
-    void readEscrowLogs(publicClient, appChain.escrow.address, 0n, appChain.preparedAgreementId ?? undefined)
+    setLoadError('');
+    void readEscrowLogs(
+      publicClient!,
+      appChain.escrow.address!,
+      fromBlock,
+      appChain.preparedAgreementId ?? undefined,
+    )
       .then((logs) => {
         if (cancelled) return;
-        const next = logs.map((log) =>
-          formatLogRow(log.eventName, log.transactionHash, log.blockNumber),
-        );
-        setRows(next);
-        setLoadError('');
+        setRows(logs.map((log) => formatLogRow(log.eventName, log.transactionHash, log.blockNumber)));
       })
       .catch((e) => {
-        if (!cancelled) setLoadError((e as Error).message);
+        if (!cancelled) setLoadError(mapWriteError(e));
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
@@ -42,7 +50,7 @@ export function ActivityScreen({ demoMode }: { demoMode: boolean }) {
     return () => {
       cancelled = true;
     };
-  }, [publicClient, appChain.escrow.address, appChain.preparedAgreementId]);
+  }, [canFetch, appChain.escrow.address, appChain.preparedAgreementId, fromBlock, publicClient]);
 
   const visible = rows.filter((r) => filter === 'All' || r.event.includes(filter));
 
@@ -54,11 +62,11 @@ export function ActivityScreen({ demoMode }: { demoMode: boolean }) {
         A shared record.
       </PageTitle>
       <MoneySummary totals={d.moneyTotals} />
-      <p className="esc-notice">
-        {appChain.escrow.address
-          ? strings.activity.partial
-          : 'Connect to the app chain and configure the escrow address to load on-chain logs.'}
-      </p>
+      {!agreementReady ? (
+        <p className="esc-notice">{strings.hero.missing}</p>
+      ) : (
+        <p className="esc-notice">{strings.activity.partial}</p>
+      )}
       <div className="esc-section-head">
         <div className="esc-tabs" aria-label="Filter events">
           {strings.activity.filters.map((s) => (
@@ -68,19 +76,20 @@ export function ActivityScreen({ demoMode }: { demoMode: boolean }) {
           ))}
         </div>
       </div>
-      <section className="esc-panel">
-        {loading ? <p role="status">{strings.wallet.connecting}</p> : null}
+      <section className="esc-panel esc-activity-panel">
+        {!canFetch ? null : loading ? <p role="status">{strings.wallet.connecting}</p> : null}
         {loadError ? (
-          <p className="esc-error-text" role="alert">
+          <p className="esc-error-text esc-activity-error" role="alert">
             {loadError}
           </p>
         ) : null}
-        {!loading && visible.length === 0 ? (
+        {canFetch && !loading && !loadError && visible.length === 0 ? (
           <>
             <h2>{strings.activity.empty}</h2>
-            <p>{demoMode ? strings.global.preview : 'No matching events yet on this chain.'}</p>
+            <p>{demoMode ? strings.global.preview : 'No matching events yet for this agreement on chain.'}</p>
           </>
-        ) : (
+        ) : null}
+        {visible.length > 0 ? (
           <ul className="esc-audit-list">
             {visible.map((row) => (
               <li key={row.id} className="esc-audit-row">
@@ -92,7 +101,7 @@ export function ActivityScreen({ demoMode }: { demoMode: boolean }) {
               </li>
             ))}
           </ul>
-        )}
+        ) : null}
         <Link href="/recorded" className="esc-text-link">
           {strings.recorded.live} →
         </Link>

@@ -8,7 +8,7 @@ export type ChainConfig = {
   explorer: string;
   nativeCurrency: { name: string; symbol: string; decimals: number };
   usdc: { address: Address; decimals: number; symbol: 'USDC' };
-  escrow: { address: Address | null; version: string };
+  escrow: { address: Address | null; version: string; deployBlock?: bigint };
   priorVersions: { escrow: Address; token: Address; label: string }[];
   faucets: { usdc: string; eth: string | null };
   preparedAgreementId: bigint | null;
