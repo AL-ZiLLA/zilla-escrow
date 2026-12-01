@@ -44,12 +44,14 @@ export function parseChainConfigFlags(configText) {
   return { hasAgentProfile, hasGasStationVerified, hasSpendPolicy };
 }
 
-/** ADR-ZE-4 prose may name Arc mainnet (5042) only in explicit negation (forbidden target). */
+/** ADR-ZE-4 prose may name Arc mainnet (5042) only when negation scopes that clause (not another sentence). */
 export function lineAllowsArcMainnet5042(rel, line) {
   const norm = rel.replaceAll('\\', '/');
   if (!norm.endsWith('.md')) return false;
-  if (!/(?:\bno\b|\bnot\b|\bnever\b|\bexcluding\b)/i.test(line)) return false;
-  return /Arc mainnet \(5042\)/i.test(line);
+  return (
+    /\b(?:no|not|never|excluding)\b(?:(?!\.|\bbut\b).){0,160}Arc mainnet \(5042\)/i.test(line) ||
+    /Arc mainnet \(5042\)\s+(?:is\s+)?(?:not|never)\s+(?:enabled|supported|shipped|allowed|live)/i.test(line)
+  );
 }
 
 export function alwaysForbiddenViolationForLine(rel, line) {

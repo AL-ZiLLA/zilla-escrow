@@ -27,8 +27,10 @@ export function getChainId() {
   return defaultChain().chainId;
 }
 
-export const explorerTxUrl = (hash: string) => explorerTx(getChainId(), hash as `0x${string}`);
-export const explorerAddrUrl = (addr: string) => explorerAddress(getChainId(), addr);
+export const explorerTxUrl = (hash: string, chainId?: number) =>
+  explorerTx(chainId ?? getChainId(), hash as `0x${string}`);
+export const explorerAddrUrl = (addr: string, chainId?: number) =>
+  explorerAddress(chainId ?? getChainId(), addr);
 
 export function designTotals(t: Totals) {
   return {

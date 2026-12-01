@@ -19,6 +19,7 @@ export function ActivityScreen({ demoMode }: { demoMode: boolean }) {
   const [rows, setRows] = useState<ActivityRow[]>([]);
   const [loading, setLoading] = useState(false);
   const [loadError, setLoadError] = useState('');
+  const [historyPartial, setHistoryPartial] = useState(false);
 
   const agreementReady = appChain.preparedAgreementId !== null;
   const fromBlock = appChain.escrow.deployBlock ?? 0n;
@@ -31,15 +32,19 @@ export function ActivityScreen({ demoMode }: { demoMode: boolean }) {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- fetch lifecycle
     setLoading(true);
     setLoadError('');
+    setHistoryPartial(false);
     void readEscrowLogs(
       publicClient!,
       appChain.escrow.address!,
       fromBlock,
       appChain.preparedAgreementId ?? undefined,
     )
-      .then((logs) => {
+      .then(({ events, partial }) => {
         if (cancelled) return;
-        setRows(logs.map((log) => formatLogRow(log.eventName, log.transactionHash, log.blockNumber)));
+        setHistoryPartial(partial);
+        setRows(
+          events.map((log) => formatLogRow(log.eventName, log.transactionHash, log.blockNumber)),
+        );
       })
       .catch((e) => {
         if (!cancelled) setLoadError(mapWriteError(e));
@@ -62,11 +67,10 @@ export function ActivityScreen({ demoMode }: { demoMode: boolean }) {
         A shared record.
       </PageTitle>
       <MoneySummary totals={d.moneyTotals} />
-      {!agreementReady ? (
-        <p className="esc-notice">{strings.hero.missing}</p>
-      ) : (
+      {!agreementReady ? <p className="esc-notice">{strings.hero.missing}</p> : null}
+      {agreementReady && historyPartial ? (
         <p className="esc-notice">{strings.activity.partial}</p>
-      )}
+      ) : null}
       <div className="esc-section-head">
         <div className="esc-tabs" aria-label="Filter events">
           {strings.activity.filters.map((s) => (
@@ -97,7 +101,7 @@ export function ActivityScreen({ demoMode }: { demoMode: boolean }) {
                   <h3>{row.event}</h3>
                   <p className="esc-meta">Block {row.blockNumber.toString()}</p>
                 </div>
-                <HashValue value={row.txHash} kind="tx" />
+                <HashValue value={row.txHash} kind="tx" source="chain" />
               </li>
             ))}
           </ul>
