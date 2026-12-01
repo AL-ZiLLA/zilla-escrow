@@ -1,8 +1,6 @@
-import { redirect } from 'next/navigation';
-import { isDemoMode } from '@/lib/escrow/model';
-import { DemoScreen } from '@/components/escrow/DemoScreen';
+import { StatesScreen } from '@/components/escrow/screens/StatesScreen';
+import { serverDemoMode } from '@/lib/escrow/demo-mode';
 
 export default function Page() {
-  if (!isDemoMode()) redirect('/agreement');
-  return <DemoScreen screen="states" />;
+  return <StatesScreen demoMode={serverDemoMode()} />;
 }

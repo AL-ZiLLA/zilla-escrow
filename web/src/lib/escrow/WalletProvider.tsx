@@ -22,7 +22,7 @@ import {
 import { arbitrumSepolia } from 'viem/chains';
 import { defaultChain, chainRpcUrl } from '@/lib/chains/config';
 import { detectRoles, type Role } from '@/lib/escrow/design-model';
-import { sample } from '@/lib/escrow/model';
+import { partyAddresses } from '@/lib/escrow/fixture-ui';
 
 type EIP1193Provider = {
   request: (args: { method: string; params?: unknown[] }) => Promise<unknown>;
@@ -75,15 +75,15 @@ export function WalletProvider({ children }: { children: ReactNode }) {
     [rpcUrl],
   );
 
-  const parties = useMemo(
-    () => ({
-      client: sample.escrow.agreement.client as Hex,
-      provider: sample.escrow.agreement.provider as Hex,
-      agent: sample.escrow.agreement.agent as Hex,
-      arbiter: sample.escrow.agreement.arbiter as Hex,
-    }),
-    [],
-  );
+  const parties = useMemo(() => {
+    const p = partyAddresses();
+    return {
+      client: p.client as Hex,
+      provider: p.provider as Hex,
+      agent: p.agent as Hex,
+      arbiter: p.arbiter as Hex,
+    };
+  }, []);
 
   const roles = useMemo(() => detectRoles(address as Hex | null, parties), [address, parties]);
 

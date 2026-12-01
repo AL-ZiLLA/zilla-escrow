@@ -1,3 +1,4 @@
+/** @deprecated Use components under `screens/` instead. */
 'use client';
 import Link from 'next/link';
 import { useState, type ReactNode } from 'react';

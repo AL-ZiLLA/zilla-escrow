@@ -1,2 +1,6 @@
-import { DemoScreen } from '@/components/escrow/DemoScreen';
-export default function Page() { return <DemoScreen screen="agreement"/>; }
+import { AgreementScreen } from '@/components/escrow/screens/AgreementScreen';
+import { serverDemoMode } from '@/lib/escrow/demo-mode';
+
+export default function Page() {
+  return <AgreementScreen demoMode={serverDemoMode()} />;
+}

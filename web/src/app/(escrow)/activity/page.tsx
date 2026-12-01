@@ -1,2 +1,6 @@
-import { DemoScreen } from '@/components/escrow/DemoScreen';
-export default function Page() { return <DemoScreen screen="activity"/>; }
+import { ActivityScreen } from '@/components/escrow/screens/ActivityScreen';
+import { serverDemoMode } from '@/lib/escrow/demo-mode';
+
+export default function Page() {
+  return <ActivityScreen demoMode={serverDemoMode()} />;
+}

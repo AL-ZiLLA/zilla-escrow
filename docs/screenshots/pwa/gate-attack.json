@@ -1,141 +1,141 @@
 {
-  "base": "https://zilla-escrow-git-ui-v2-integration-al-zillas-projects.vercel.app",
-  "at": "2026-10-28T17:21:16.716Z",
+  "base": "http://127.0.0.1:3216",
+  "at": "2026-12-01T17:33:11.312Z",
   "browser": [
     {
       "attempt": 1,
       "error": "wrong",
       "wait": null,
-      "ms": 571
+      "ms": 504
     },
     {
       "attempt": 2,
       "error": "wrong",
       "wait": null,
-      "ms": 1039
+      "ms": 1006
     },
     {
       "attempt": 3,
       "error": "wrong",
       "wait": null,
-      "ms": 2040
+      "ms": 2005
     },
     {
       "attempt": 4,
       "error": "wrong",
       "wait": null,
-      "ms": 4043
+      "ms": 4005
     },
     {
       "attempt": 5,
       "error": "limit",
       "wait": "15",
-      "ms": 4276
+      "ms": 4006
     },
     {
       "attempt": 6,
       "error": "limit",
       "wait": "15",
-      "ms": 562
+      "ms": 506
     }
   ],
   "script": [
     {
       "attempt": 1,
-      "error": "wrong",
-      "ms": 558
+      "error": "limit",
+      "ms": 504
     },
     {
       "attempt": 2,
       "error": "limit",
-      "ms": 537
+      "ms": 504
     },
     {
       "attempt": 3,
-      "error": "wrong",
-      "ms": 1050
+      "error": "limit",
+      "ms": 505
     },
     {
       "attempt": 4,
       "error": "limit",
-      "ms": 564
+      "ms": 505
     },
     {
       "attempt": 5,
-      "error": "wrong",
-      "ms": 2036
+      "error": "limit",
+      "ms": 504
     },
     {
       "attempt": 6,
       "error": "limit",
-      "ms": 534
+      "ms": 504
     }
   ],
   "burst": {
-    "limit": 0,
-    "wrong": 10,
+    "limit": 10,
+    "wrong": 0,
     "other": 0
   },
   "results": [
     {
       "name": "redirect stays on origin for next=\"/\\t/evil.example\"",
       "ok": true,
-      "detail": "303 https://zilla-escrow-git-ui-v2-integration-al-zillas-projects.vercel.app/"
+      "detail": "303 http://127.0.0.1:3216/"
     },
     {
       "name": "redirect stays on origin for next=\"/\\n/evil.example\"",
       "ok": true,
-      "detail": "303 https://zilla-escrow-git-ui-v2-integration-al-zillas-projects.vercel.app/"
+      "detail": "303 http://127.0.0.1:3216/"
     },
     {
       "name": "redirect stays on origin for next=\"/\\r/evil.example\"",
       "ok": true,
-      "detail": "303 https://zilla-escrow-git-ui-v2-integration-al-zillas-projects.vercel.app/"
+      "detail": "303 http://127.0.0.1:3216/"
     },
     {
       "name": "redirect stays on origin for next=\"/ /evil.example\"",
       "ok": true,
-      "detail": "303 https://zilla-escrow-git-ui-v2-integration-al-zillas-projects.vercel.app/"
+      "detail": "303 http://127.0.0.1:3216/"
     },
     {
       "name": "redirect stays on origin for next=\"//evil.example\"",
       "ok": true,
-      "detail": "303 https://zilla-escrow-git-ui-v2-integration-al-zillas-projects.vercel.app/"
+      "detail": "303 http://127.0.0.1:3216/"
     },
     {
       "name": "redirect stays on origin for next=\"///evil.example\"",
       "ok": true,
-      "detail": "303 https://zilla-escrow-git-ui-v2-integration-al-zillas-projects.vercel.app/"
+      "detail": "303 http://127.0.0.1:3216/"
     },
     {
       "name": "redirect stays on origin for next=\"/\\\\evil.example\"",
       "ok": true,
-      "detail": "303 https://zilla-escrow-git-ui-v2-integration-al-zillas-projects.vercel.app/"
+      "detail": "303 http://127.0.0.1:3216/"
     },
     {
       "name": "redirect stays on origin for next=\"\\\\\\\\evil.example\"",
       "ok": true,
-      "detail": "303 https://zilla-escrow-git-ui-v2-integration-al-zillas-projects.vercel.app/"
+      "detail": "303 http://127.0.0.1:3216/"
     },
     {
       "name": "redirect stays on origin for next=\"https://evil.example\"",
       "ok": true,
-      "detail": "303 https://zilla-escrow-git-ui-v2-integration-al-zillas-projects.vercel.app/"
+      "detail": "303 http://127.0.0.1:3216/"
     },
     {
       "name": "redirect stays on origin for next=\"javascript:alert(1)\"",
       "ok": true,
-      "detail": "303 https://zilla-escrow-git-ui-v2-integration-al-zillas-projects.vercel.app/"
+      "detail": "303 http://127.0.0.1:3216/"
     },
     {
       "name": "redirect stays on origin for next=\"/..//evil.example\"",
       "ok": true,
-      "detail": "303 https://zilla-escrow-git-ui-v2-integration-al-zillas-projects.vercel.app/"
+      "detail": "303 http://127.0.0.1:3216/"
     },
     {
       "name": "redirect stays on origin for next=\"/%09/evil.example\"",
       "ok": true,
-      "detail": "303 https://zilla-escrow-git-ui-v2-integration-al-zillas-projects.vercel.app/%09/evil.example"
+      "detail": "303 http://127.0.0.1:3216/%09/evil.example"
     },
     {
       "name": "a normal next still works after unlock",
@@ -160,7 +160,7 @@
     {
       "name": "cookie-less sequential attempts are also blocked (memory layer, best-effort)",
       "ok": true,
-      "detail": "3/6 refused as limit"
+      "detail": "6/6 refused as limit"
     },
     {
       "name": "no attempt in the burst unlocked",

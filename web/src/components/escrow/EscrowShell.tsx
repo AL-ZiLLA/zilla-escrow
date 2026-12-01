@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { footerDemo, strings } from '@/lib/copy';
-import { isDemoMode, type Role } from '@/lib/escrow/model';
+import type { Role } from '@/lib/escrow/design-model';
 import { useDemo } from '@/lib/escrow/DemoProvider';
 import { Header } from './Header';
 import { Sidebar } from './Sidebar';
@@ -17,6 +17,9 @@ export function EscrowShell({
   workspace = true,
   showHeader = true,
   className = '',
+  demoMode = false,
+  section,
+  headerRoles,
 }: {
   children: ReactNode;
   screen?: string;
@@ -26,8 +29,10 @@ export function EscrowShell({
   workspace?: boolean;
   showHeader?: boolean;
   className?: string;
+  demoMode?: boolean;
+  section?: string;
+  headerRoles?: Role[];
 }) {
-  const demoMode = isDemoMode();
   const d = useDemo();
   const activeRole = role ?? d.role ?? 'viewer';
   const previewRole = d.role;
@@ -37,7 +42,15 @@ export function EscrowShell({
       <a href="#main" className="esc-skip">
         {strings.global.skip}
       </a>
-      {showHeader ? <Header role={activeRole} address={address} onConnect={onConnect} /> : null}
+      {showHeader ? (
+        <Header
+          role={activeRole}
+          address={address}
+          roles={headerRoles}
+          onConnect={onConnect}
+          section={workspace ? section : undefined}
+        />
+      ) : null}
       {demoMode && workspace ? (
         <div className="esc-preview-bar">
           <p>
@@ -64,7 +77,7 @@ export function EscrowShell({
       ) : null}
       {workspace ? (
         <div className={`esc-workspace ${screen === 'landing' ? 'esc-workspace-home' : ''}`}>
-          <Sidebar screen={screen} demoMode={demoMode && workspace} />
+          <Sidebar screen={screen} demoMode={demoMode} />
           <main id="main" className="esc-main">
             {children}
             <footer className="esc-footer">

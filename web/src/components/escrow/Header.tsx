@@ -9,7 +9,19 @@ import { ThemeToggle } from './ThemeToggle';
 
 const chain = defaultChain();
 
-export function Header({ address, role, onConnect }: { address?: string; role: Role; onConnect?: () => void }) {
+export function Header({
+  address,
+  role,
+  roles,
+  onConnect,
+  section,
+}: {
+  address?: string;
+  role: Role;
+  roles?: Role[];
+  onConnect?: () => void;
+  section?: string;
+}) {
   return (
     <header className="esc-header">
       <div className="esc-header-row">
@@ -22,12 +34,13 @@ export function Header({ address, role, onConnect }: { address?: string; role: R
           </span>
         </Link>
         <div className="esc-header-context">
-          <span className="esc-context-dot" /> {strings.global.workspace} <span>/</span> {chain.name}
+          <span className="esc-context-dot" /> {strings.global.workspace} <span>/</span>{' '}
+          <span className="esc-header-section">{section ?? chain.name}</span>
         </div>
         <div className="esc-header-actions">
           <NetworkSelector />
           <ThemeToggle />
-          <WalletChip address={address} role={role} onConnect={onConnect} />
+          <WalletChip address={address} role={role} roles={roles} onConnect={onConnect} />
         </div>
       </div>
       <TestnetBadge />
