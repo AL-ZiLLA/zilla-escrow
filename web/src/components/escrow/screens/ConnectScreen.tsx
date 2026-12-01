@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { strings } from '@/lib/copy';
-import { getChainId } from '@/lib/escrow/design-model';
+import { withChain } from '@/lib/chains/networkUi';
 import { useWallet } from '@/lib/escrow/WalletProvider';
 import { ErrorState } from '@/components/escrow/ErrorState';
 import { HashValue } from '@/components/escrow/HashValue';
@@ -15,7 +15,7 @@ export function ConnectScreen({ demoMode }: { demoMode: boolean }) {
   const { address, connect, connecting, chainId, switchToAppChain, appChain: chain } = useWallet();
   const [status, setStatus] = useState<string>('');
 
-  const wrongNetwork = address && chainId !== null && chainId !== getChainId();
+  const wrongNetwork = address && chainId !== null && chainId !== chain.chainId;
 
   const live =
     connecting || wrongNetwork
@@ -58,13 +58,13 @@ export function ConnectScreen({ demoMode }: { demoMode: boolean }) {
           ) : null}
           {wrongNetwork ? (
             <>
-              <ErrorState code="WrongNetwork" />
+              <ErrorState code="WrongNetwork" message={withChain(strings.wallet.wrongNetwork, chain)} />
               <button
                 type="button"
                 className="esc-button primary"
                 onClick={() => void switchToAppChain().catch(() => setStatus(strings.wallet.switchRejected))}
               >
-                {strings.wallet.switch}
+                {withChain(strings.wallet.switch, chain)}
               </button>
             </>
           ) : null}
@@ -86,10 +86,13 @@ export function ConnectScreen({ demoMode }: { demoMode: boolean }) {
           <p className="esc-eyebrow">Before you sign</p>
           <h2>Free tokens. Clear steps.</h2>
           <p>
-            Chain ID <code>{getChainId()}</code>. Test ETH pays network fees. Official test USDC funds milestones. Neither
-            has real value here.
+            Chain ID <code>{chain.chainId}</code>.{' '}
+            {chain.nativeCurrency.symbol === 'USDC'
+              ? 'Official test USDC pays network fees and funds milestones.'
+              : `Test ${chain.nativeCurrency.symbol} pays network fees. Official test USDC funds milestones.`}{' '}
+            Neither has real value here.
           </p>
-          <p>{strings.faucet.help}</p>
+          <p>{withChain(strings.faucet.help, chain)}</p>
           <p className="esc-meta">{strings.faucet.limit}</p>
           <a className="esc-button" href={chain.faucets.usdc} target="_blank" rel="noreferrer">
             {strings.faucet.USDC}

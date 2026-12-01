@@ -25,10 +25,10 @@ export const errors: Record<string, string> = {
   ERC20InsufficientAllowance: 'Allow the escrow contract to use the required USDC first.',
   ERC20InsufficientBalance: 'Your test token balance is too low. Get test USDC before funding.',
   UserRejected: 'You cancelled in your wallet. Nothing was sent.',
-  WrongNetwork: 'Switch to Arbitrum Sepolia to continue.',
+  WrongNetwork: 'Switch to the selected testnet to continue.',
   InsufficientToken: 'You need 1,800.00 USDC. Your wallet has 250.00 USDC.',
-  InsufficientGas: 'You need test ETH to pay the network fee. Get test ETH and retry.',
-  RPC: 'We could not reach Arbitrum Sepolia. Check the transaction receipt before retrying a payment.',
+  InsufficientGas: 'You need the network fee token (test USDC on Arc Testnet, test ETH on Arbitrum Sepolia) to pay gas. Get the fee token and retry.',
+  RPC: 'We could not reach the selected testnet. Check the transaction receipt before retrying a payment.',
 };
 
 export function mapWriteError(err: unknown): string {

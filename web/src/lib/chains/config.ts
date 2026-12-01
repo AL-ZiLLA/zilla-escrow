@@ -3,17 +3,43 @@ import type { ChainConfig } from './types';
 import { createChainRegistry } from './registry';
 
 /**
- * Shipped chain list. Exactly one enabled entry (Arbitrum Sepolia).
+ * Shipped chain list. Two enabled testnets: Arc Testnet (default, first) and
+ * Arbitrum Sepolia. No mainnet entry is present or allowed (ADR-ZE-4).
  *
- * Live escrow is v4 (timeout fix). v3 remains on /recorded as the prior version
- * and is never the live address after this config PR.
+ * Arc Testnet parameters come from official Circle / Arc docs and were live-checked
+ * at implementation (cast chain-id 5042002, USDC decimals 6 at the ERC-20 interface).
+ * Native gas is USDC at 18 decimals; escrow amounts use the 6-decimal IERC20
+ * interface at the same address. Do not mix the two in arithmetic.
+ *
+ * testnet.arcscan.app 301-redirects to explorer.testnet.arc.io; the official explorer
+ * URL is used here.
  */
-const V3_ESCROW = '0x0f5d52bbabf08ee90dd349e11fcbc3cae6fb3eed' as Address;
-const V4_ESCROW = '0xdA7e70C3D757B9156B0fead667C4bC6ce8873d79' as Address;
-const MOCK_TOKEN = '0x11aa41c1d312931852dad937718635f7949a4a82' as Address;
-const OFFICIAL_USDC = '0x75faf114eafb1BDbe2F0316DF893fd58CE46AA4d' as Address;
+const V3_SEPOLIA_ESCROW = '0x0f5d52bbabf08ee90dd349e11fcbc3cae6fb3eed' as Address;
+const V4_SEPOLIA_ESCROW = '0xdA7e70C3D757B9156B0fead667C4bC6ce8873d79' as Address;
+const SEPOLIA_MOCK_TOKEN = '0x11aa41c1d312931852dad937718635f7949a4a82' as Address;
+const SEPOLIA_USDC = '0x75faf114eafb1BDbe2F0316DF893fd58CE46AA4d' as Address;
+const ARC_TESTNET_USDC = '0x3600000000000000000000000000000000000000' as Address;
+const V4_ARC_ESCROW = '0x2d1C0fd2fB406369439702aCbac497FA7C894aD3' as Address;
 
 export const CHAINS: readonly ChainConfig[] = [
+  {
+    chainId: 5042002,
+    name: 'Arc Testnet',
+    rpcEnvVar: 'NEXT_PUBLIC_RPC_ARC_TESTNET',
+    publicRpcFallback: 'https://rpc.testnet.arc.io',
+    explorer: 'https://explorer.testnet.arc.io',
+    nativeCurrency: { name: 'USDC', symbol: 'USDC', decimals: 18 },
+    usdc: { address: ARC_TESTNET_USDC, decimals: 6, symbol: 'USDC' },
+    escrow: { address: V4_ARC_ESCROW, version: 'v4', deployBlock: 75108574n },
+    priorVersions: [],
+    faucets: {
+      usdc: 'https://faucet.circle.com/',
+      eth: null,
+    },
+    preparedAgreementId: 1n,
+    timeoutEnabled: true,
+    enabled: true,
+  },
   {
     chainId: 421614,
     name: 'Arbitrum Sepolia',
@@ -21,10 +47,10 @@ export const CHAINS: readonly ChainConfig[] = [
     publicRpcFallback: 'https://sepolia-rollup.arbitrum.io/rpc',
     explorer: 'https://sepolia.arbiscan.io',
     nativeCurrency: { name: 'Ether', symbol: 'ETH', decimals: 18 },
-    usdc: { address: OFFICIAL_USDC, decimals: 6, symbol: 'USDC' },
-    escrow: { address: V4_ESCROW, version: 'v4', deployBlock: 334254242n },
+    usdc: { address: SEPOLIA_USDC, decimals: 6, symbol: 'USDC' },
+    escrow: { address: V4_SEPOLIA_ESCROW, version: 'v4', deployBlock: 334254242n },
     priorVersions: [
-      { escrow: V3_ESCROW, token: MOCK_TOKEN, label: 'v3 · mock token · Oct 28, 2026' },
+      { escrow: V3_SEPOLIA_ESCROW, token: SEPOLIA_MOCK_TOKEN, label: 'v3 · mock token · Oct 28, 2026' },
     ],
     faucets: {
       usdc: 'https://faucet.circle.com/',

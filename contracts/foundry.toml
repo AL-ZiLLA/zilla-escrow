@@ -21,6 +21,7 @@ fail_on_revert = false
 
 [rpc_endpoints]
 arbitrum_sepolia = "https://sepolia-rollup.arbitrum.io/rpc"
+arc_testnet = "https://rpc.testnet.arc.io"
 
 [etherscan]
 arbitrum_sepolia = { key = "${ARBISCAN_API_KEY}", chain = 421614 }

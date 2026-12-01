@@ -130,7 +130,7 @@ export function FundingWorkspace({
                   <option value="live">Connected wallet</option>
                   <option value="sufficient">Sufficient test tokens (fixture)</option>
                   <option value="low">Insufficient test tokens</option>
-                  <option value="gas">Insufficient test ETH</option>
+                  <option value="gas">Insufficient gas token</option>
                   <option value="rejected">Wallet rejected</option>
                   <option value="rpc">RPC unavailable</option>
                 </select>
