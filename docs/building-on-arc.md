@@ -48,6 +48,6 @@ source continues to match the deployed bytecode for that verification.
 The public Circle faucet is [faucet.circle.com](https://faucet.circle.com/).
 Circle's docs state that a testnet faucet drip is 20 USDC
 ([Fund an agent wallet](https://developers.circle.com/agent-stack/agent-wallets/wallet-operations/fund);
-the public form is the faucet above, not a Circle Wallets requirement).
+the public form is the faucet above).
 The public form uses reCAPTCHA; automated claim scripts are not a substitute
 for a successful drip.

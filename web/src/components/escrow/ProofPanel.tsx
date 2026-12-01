@@ -1,6 +1,18 @@
 import { money, date, relative, type Milestone, type Phase } from '@/lib/escrow/model';
 import { HashValue } from './HashValue';
-export function ProofPanel({ milestone, phase, agent, verified, onVerify }: { milestone: Milestone; phase: Phase; agent: string | null; verified: boolean | null; onVerify: () => void }) {
+export function ProofPanel({
+  milestone,
+  phase,
+  agent,
+  verified,
+  onVerify,
+}: {
+  milestone: Milestone;
+  phase: Phase;
+  agent: string | null;
+  verified: boolean | null;
+  onVerify: () => void;
+}) {
   const proof = milestone.proof;
   if (!proof) return <section className="esc-panel"><h2>No proof submitted yet</h2><p>The provider or assigned agent can submit after this milestone is fully funded.</p></section>;
   const end = new Date(Date.parse(proof.submitted_at) + 14 * 86400000).toISOString();

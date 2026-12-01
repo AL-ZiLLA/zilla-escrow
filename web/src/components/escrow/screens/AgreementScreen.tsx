@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { strings } from '@/lib/copy';
 import { canRelease, money } from '@/lib/escrow/model';
-import { fixturePhases, partyAddresses } from '@/lib/escrow/fixture-ui';
+import { fixturePhases } from '@/lib/escrow/fixture-ui';
 import { useWallet } from '@/lib/escrow/WalletProvider';
 import { FundsRail } from '@/components/escrow/FundsRail';
 import { MilestoneCard } from '@/components/escrow/MilestoneCard';
@@ -20,13 +20,15 @@ import {
   ViewerNotice,
 } from './shared';
 import { FixtureTimeline } from './FixtureTimeline';
+import { AgentTrustChips } from '@/components/escrow/AgentTrustChips';
+import { useAgentSetBinding } from '@/lib/escrow/useAgentSetBinding';
 
 export function AgreementScreen({ demoMode }: { demoMode: boolean }) {
   const role = useScreenRole(demoMode);
   const { address, roles } = useWallet();
   const d = useFixtureDemo();
   const phases = fixturePhases();
-  const parties = partyAddresses();
+  const { agent: agentAddress, identityId: agentIdentityId } = useAgentSetBinding();
 
   const cardList = d.milestones.map((m, i) => (
     <MilestoneCard key={m.index} milestone={m} phase={phases[i]} role={role} />
@@ -42,6 +44,7 @@ export function AgreementScreen({ demoMode }: { demoMode: boolean }) {
     <ScreenFrame screen="agreement" demoMode={demoMode}>
       <ViewerNotice connected={Boolean(address)} roles={roles} />
       <AgreementHeader />
+      <AgentTrustChips agentAddress={agentAddress} agentIdentityId={agentIdentityId} />
       <MoneySummary totals={d.moneyTotals} />
       <AgreementTabs screen="agreement" />
       {showRelease ? (

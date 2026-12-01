@@ -43,7 +43,7 @@ The web app reads a config-driven list of enabled chains. The first enabled
 entry is the default (`defaultChain()` in `web/src/lib/chains/config.ts`).
 Today that is Arc Testnet (chain id 5042002). Arbitrum Sepolia (421614) is
 the second enabled entry and stays selectable. There is no mainnet entry
-(ADR-ZE-4), including Arc mainnet (5042).
+(ADR-ZE-4). Arc mainnet (5042) is not enabled.
 
 Each chain record carries the escrow address, `deployBlock`, official USDC,
 explorer URL, RPC env var plus public fallback, prepared agreement id, and
