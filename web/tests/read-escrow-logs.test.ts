@@ -64,3 +64,56 @@ test('readEscrowLogs marks partial when a window hits -32012', async () => {
   assert.equal(result.partial, true);
   assert.deepEqual(result.events, []);
 });
+
+test('getLogsInWindows retries -32005 then completes', async () => {
+  const tip = 75_108_600n;
+  let attempts = 0;
+  const client = {
+    getBlockNumber: async () => tip,
+    getLogs: async () => {
+      attempts += 1;
+      if (attempts === 1) {
+        const err = new Error('rate limit exceeded') as Error & { code: number };
+        err.code = -32005;
+        throw err;
+      }
+      return [{ blockNumber: tip }];
+    },
+  };
+  const { logs, partial } = await getLogsInWindows(client, { address: ESCROW, fromBlock: tip - 100n });
+  assert.equal(partial, false);
+  assert.equal(logs.length, 1);
+  assert.ok(attempts >= 2);
+});
+
+test('readEscrowLogs success after rate-limit retries', async () => {
+  const tip = 75_108_600n;
+  const client = {
+    getBlockNumber: async () => tip,
+    getLogs: async () => {
+      const err = new Error('rate limit exceeded') as Error & { code: number };
+      err.code = -32005;
+      throw err;
+    },
+    waitForTransactionReceipt: async () => {
+      throw new Error('not used');
+    },
+    readContract: async () => {
+      throw new Error('not used');
+    },
+  } as EscrowPublicClient;
+
+  let call = 0;
+  (client as { getLogs: typeof client.getLogs }).getLogs = async () => {
+    call += 1;
+    if (call < 2) {
+      const err = new Error('rate limit exceeded') as Error & { code: number };
+      err.code = -32005;
+      throw err;
+    }
+    return [];
+  };
+
+  const result = await readEscrowLogs(client, ESCROW, tip - 50n);
+  assert.equal(result.partial, false);
+});

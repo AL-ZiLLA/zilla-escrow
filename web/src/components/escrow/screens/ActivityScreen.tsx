@@ -101,7 +101,7 @@ export function ActivityScreen({ demoMode }: { demoMode: boolean }) {
                   <h3>{row.event}</h3>
                   <p className="esc-meta">Block {row.blockNumber.toString()}</p>
                 </div>
-                <HashValue value={row.txHash} kind="tx" />
+                <HashValue value={row.txHash} kind="tx" source="chain" />
               </li>
             ))}
           </ul>

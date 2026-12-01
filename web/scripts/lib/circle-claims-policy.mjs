@@ -49,8 +49,8 @@ export function lineAllowsArcMainnet5042(rel, line) {
   const norm = rel.replaceAll('\\', '/');
   if (!norm.endsWith('.md')) return false;
   return (
-    /(?:\bno\b|\bnot\b|\bnever\b|\bexcluding\b)[^.!?]{0,160}Arc mainnet \(5042\)/i.test(line) ||
-    /Arc mainnet \(5042\)[^.!?]{0,48}\b(?:no\b|not\b|never\b|disabled\b|forbidden\b|unsupported\b)/i.test(line)
+    /\b(?:no|not|never|excluding)\b(?:(?!\.|\bbut\b).){0,160}Arc mainnet \(5042\)/i.test(line) ||
+    /Arc mainnet \(5042\)\s+(?:is\s+)?(?:not|never)\s+(?:enabled|supported|shipped|allowed|live)/i.test(line)
   );
 }
 

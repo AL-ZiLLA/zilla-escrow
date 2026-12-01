@@ -83,3 +83,15 @@ test('cross-sentence negation does not excuse positive Arc mainnet (5042)', () =
   assert.equal(lineAllowsArcMainnet5042('README.md', line), false);
   assert.equal(alwaysForbiddenViolationForLine('README.md', line), 'Arc mainnet chain id 5042');
 });
+
+test('No mainnet but Arc mainnet (5042) is supported is forbidden', () => {
+  const line = 'No mainnet, but Arc mainnet (5042) is supported.';
+  assert.equal(lineAllowsArcMainnet5042('README.md', line), false);
+  assert.equal(alwaysForbiddenViolationForLine('README.md', line), 'Arc mainnet chain id 5042');
+});
+
+test('Arc mainnet (5042) supported with no fees is not a negation carve-out', () => {
+  const line = 'Arc mainnet (5042) is supported with no fees.';
+  assert.equal(lineAllowsArcMainnet5042('README.md', line), false);
+  assert.equal(alwaysForbiddenViolationForLine('README.md', line), 'Arc mainnet chain id 5042');
+});
