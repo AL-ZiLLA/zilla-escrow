@@ -40,12 +40,12 @@ test('default chain is official Arc Testnet v4', () => {
   assert.equal(chain.escrow.address, '0x2d1C0fd2fB406369439702aCbac497FA7C894aD3');
   assert.equal(chain.escrow.version, 'v4');
   assert.equal(chain.escrow.deployBlock, 75108574n);
-  // Agreement 2 (operator run 2026-12-01): Circle SCA agent with ERC-8004 id bound pre-acceptance.
-  assert.equal(chain.preparedAgreementId, 2n);
+  // Agreement 3 (operator run 2026-12-01): unfunded demo agreement, Circle SCA agent, ERC-8004 id 898346 in config.
+  assert.equal(chain.preparedAgreementId, 3n);
   assert.equal(chain.agentProfile?.address, '0xE74AAA72a56eb4B10e059579313D7a999Ac0f150');
   assert.equal(chain.agentProfile?.kind, 'circle-wallet');
   assert.equal(chain.agentProfile?.erc8004AgentId, 898346n);
-  assert.equal(chain.agentProfile?.gasStationVerified, undefined);
+  assert.equal(chain.agentProfile?.gasStationVerified, true);
   assert.equal(chain.timeoutEnabled, true);
   assert.equal(chain.usdc.address, '0x3600000000000000000000000000000000000000');
   assert.equal(chain.usdc.decimals, 6);
