@@ -13,11 +13,11 @@ import {
 
 const configPath = join(import.meta.dirname, '../src/lib/chains/config.ts');
 
-test('config parse: agentProfile live after operator run; Gas Station not verified yet', () => {
+test('config parse: agentProfile live after operator run; Gas Station verified after Console confirm', () => {
   const text = loadConfigText(configPath);
   const flags = parseChainConfigFlags(text);
   assert.equal(flags.hasAgentProfile, true);
-  assert.equal(flags.hasGasStationVerified, false);
+  assert.equal(flags.hasGasStationVerified, true);
 });
 
 test('always forbidden self-test', () => {

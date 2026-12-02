@@ -36,9 +36,10 @@ export const CHAINS: readonly ChainConfig[] = [
       usdc: 'https://faucet.circle.com/',
       eth: null,
     },
-    // Agreement 2: created by the operator run 2026-12-01 with the Circle SCA as agent and
-    // ERC-8004 id 898346 bound before acceptance (create tx 0x9c4d4f83…9324).
-    preparedAgreementId: 2n,
+    // Agreement 3: unfunded, 3 milestones of 1 USDC, created by the operator run 2026-12-01 with the
+    // Circle SCA as agent (create tx 0x675db10f…4400, block 75138716). Agreement 2 (create tx
+    // 0x9c4d4f83…9324) stays Released on-chain as the finished-flow proof.
+    preparedAgreementId: 3n,
     timeoutEnabled: true,
     enabled: true,
     // Identity registries on Arc Testnet — https://docs.arc.io/arc/references/contract-addresses.md
@@ -49,11 +50,13 @@ export const CHAINS: readonly ChainConfig[] = [
     },
     // Circle developer-controlled SCA wallet (ARC-TESTNET), created by the operator run 2026-12-01.
     // ERC-8004 identity 898346 registered from this wallet: tx 0x8dd2d9f3…f16d.
-    // gasStationVerified stays unset until the sponsored tx is confirmed in the Circle Console.
+    // gasStationVerified: Circle Console read-only confirm 2026-12-01 2:35 PM MT (GroKy): Default Arc Testnet
+    // Policy, Sponsored Transactions, Settled, 2 txs. Sponsored proof tx 0x96b801e1…357e.
     agentProfile: {
       address: '0xE74AAA72a56eb4B10e059579313D7a999Ac0f150',
       kind: 'circle-wallet',
       erc8004AgentId: 898346n,
+      gasStationVerified: true,
     },
     // AgentSpendPolicy (C2), official Arc USDC, Blockscout-verified.
     // Deploy tx 0xa2120f4ceb1e3fc6cef4c75a261384b5b86f2f3b290da962b0e2f3f3ce49c2ed,
